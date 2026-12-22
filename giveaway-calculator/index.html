@@ -1,0 +1,104 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trade show giveaway calculator: when will prizes run out?</title><meta name="description" content="Free calculator for booth giveaways. Enter your prizes, stock, odds and expected players to see how many of each you will give out and when they run out."><link rel="canonical" href="https://jackielin0407.github.io/booth-draw-kit/giveaway-calculator/"><meta property="og:title" content="Trade show giveaway calculator"><meta property="og:description" content="See when each prize is likely to run out, before you order."><meta property="og:image" content="https://jackielin0407.github.io/booth-draw-kit/cover-3.png"><meta name="twitter:card" content="summary_large_image">
+<style>*{box-sizing:border-box;min-width:0}body{margin:0;background:#fff;color:#0B1020;font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}.w{max-width:1040px;margin:0 auto;padding-inline:20px}.top{background:#FFD60A;padding-block:52px 40px}h1{font-size:clamp(34px,6vw,64px);line-height:1.02;letter-spacing:-.03em;font-weight:900;margin:0 0 14px;text-wrap:balance}h2{font-size:clamp(24px,3.4vw,34px);line-height:1.12;letter-spacing:-.02em;font-weight:900;margin:52px 0 10px}p{max-width:66ch;margin:0 0 12px}.top p{font-size:19px;margin:0}.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin:30px 0 18px}label{display:grid;gap:5px;font-weight:700;font-size:15px}input[type=number],input[type=text]{font:inherit;font-size:16px;padding:10px;border:1px solid #9AA5BA;border-radius:6px;width:100%}.ck{display:flex;gap:10px;align-items:center;margin:14px 0}.ck input{width:22px;height:22px}.r{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) 44px;gap:10px;margin-bottom:8px;align-items:center}.h{font-weight:700;font-size:14px;color:#4C566B}button,.buy{font:inherit;font-weight:800;min-height:44px;border-radius:6px;border:2px solid #0B1020;background:#fff;color:#0B1020;cursor:pointer;padding:0 16px}.buy{display:inline-flex;align-items:center;background:#0B1020;color:#FFD60A;text-decoration:none;min-height:52px;padding:0 24px}.x{padding:0}#out>div{padding:14px 0;border-top:2px solid #0B1020;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px}#out b{font-size:19px}#out span{text-align:right;font-variant-numeric:tabular-nums}.bar{grid-column:1/-1;height:16px;background:#E7EBF3}.bar i{display:block;height:100%;background:#1F3BFF}.bar.o i{background:#D9341E}.say{font-weight:700;font-size:19px;padding:14px 16px;background:#E7EBF3;margin:18px 0;max-width:none}.cta{background:#1F3BFF;color:#fff;margin-top:60px;padding-block:44px}.cta h2{margin-top:0}.cta .buy{background:#FFD60A;color:#0B1020;border-color:#FFD60A;margin-top:8px}:focus-visible{outline:3px solid #1F3BFF;outline-offset:2px}footer{padding:36px 0;color:#4C566B}</style></head><body>
+<div class="top"><div class="w"><h1>When will your booth prizes run out?</h1><p>Enter your prizes and expected players. The calculator plays your event 200 times and shows what is likely to happen.</p></div></div>
+<main class="w"><div class="f"><label>Expected players<input type="number" id="v" min="1" max="20000" value="500"></label><label>Event days<input type="number" id="d" min="1" max="14" value="2"></label><label>Open hours a day<input type="number" id="h" min="1" max="16" value="8"></label></div>
+<div class="r h"><span>Prize</span><span>Chance weight</span><span>Stock (empty = no limit)</span><span></span></div><div id="rows"></div><button id="add" type="button">Add prize</button>
+<label class="ck"><input type="checkbox" id="p"> Release limited prizes evenly over the opening hours</label>
+<p class="say" id="say" aria-live="polite"></p><div id="out"></div>
+<h2>How to read the result</h2><p>Weight sets the odds. A prize with weight 10 comes up twice as often as one with weight 5. When a prize runs out, its share moves to the others.</p><p>The result assumes players arrive evenly through the day. Real shows have rushes after keynotes and at lunch, so treat run-out times as an estimate.</p>
+<h2>Three ways to make prizes last</h2><p><b>Keep one prize without a limit.</b> Stickers or a discount code stop the game from ending early.</p><p><b>Lower the weight before you cut the stock.</b> A grand prize with weight 1 beside a sticker with weight 60 feels just as exciting on a wheel.</p><p><b>Release prizes through the day.</b> Tick the box above and compare. Afternoon visitors then have a chance at the big one too.</p></main>
+<div class="cta"><div class="w"><h2>Run this plan at your booth</h2><p>Booth Draw Kit is a prize wheel, scratch card and mystery box game with these same stock limits and timed release. It works without internet.</p><a class="buy" href="../">Play the free demo</a></div></div><footer class="w">By <a href="../">Booth Draw Kit</a>. Nothing you enter leaves your browser.</footer>
+<script>
+/* Prize engine. No DOM access, so it can be tested on its own. */
+const Engine = (() => {
+  const DAY = 86400000;
+  const hm = s => { const [h, m] = String(s || "0:0").split(":").map(Number); return ((h || 0) * 60 + (m || 0)) * 60000; };
+  const dayStart = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+  const parseDay = s => { const [y, m, d] = String(s).split("-").map(Number); return new Date(y, m - 1, d); };
+
+  /* Share of total opening hours that has passed: 0 before the event, 1 after it. */
+  function openFraction(now, p) {
+    if (!p || !p.on || !p.from || !p.to) return 1;
+    const a = hm(p.open), b = hm(p.close), len = b - a;
+    const first = parseDay(p.from), last = parseDay(p.to);
+    if (len <= 0 || last < first) return 1;
+    const days = Math.round((last - first) / DAY) + 1;
+    const today = Math.round((dayStart(now) - first) / DAY);
+    if (today < 0) return 0;
+    if (today >= days) return 1;
+    const t = now.getTime() - dayStart(now).getTime();
+    const part = Math.min(1, Math.max(0, (t - a) / len));
+    return (today + part) / days;
+  }
+
+  const limited = z => z.stock !== null && z.stock !== "" && z.stock !== undefined;
+  const left = (z, claimed) => limited(z) ? Math.max(0, z.stock - (claimed[z.id] || 0)) : Infinity;
+
+  /* How many units may have been given out by now when pacing is on. */
+  function released(z, now, pacing) {
+    if (!limited(z)) return Infinity;
+    if (!pacing || !pacing.on) return z.stock;
+    const f = openFraction(now, pacing);
+    if (f <= 0) return 0;
+    return Math.min(z.stock, Math.ceil(z.stock * f));
+  }
+
+  function eligible(prizes, claimed, now, pacing) {
+    return prizes.filter(z => z.weight > 0 && left(z, claimed) > 0 && (claimed[z.id] || 0) < released(z, now, pacing));
+  }
+
+  function random() {
+    const c = typeof crypto !== "undefined" && crypto.getRandomValues ? crypto : null;
+    if (!c) return Math.random();
+    const u = new Uint32Array(2); c.getRandomValues(u);
+    return (u[0] * 2097152 + (u[1] >>> 11)) / 9007199254740992;
+  }
+
+  function pick(list, rnd) {
+    const total = list.reduce((s, z) => s + z.weight, 0);
+    if (!list.length || total <= 0) return null;
+    let r = (rnd || random)() * total;
+    for (const z of list) { r -= z.weight; if (r < 0) return z; }
+    return list[list.length - 1];
+  }
+
+  function draw(cfg, claimed, now, rnd) { return pick(eligible(cfg.prizes, claimed, now, cfg.pacing), rnd); }
+
+  /* Rehearse the whole event: visitors arrive evenly over opening hours. */
+  function simulate(cfg, visitors, runs, rnd) {
+    const p = cfg.pacing || {}, sum = {}, outAt = {}, outRuns = {}; let none = 0;
+    const a = hm(p.open), len = Math.max(1, hm(p.close) - a);
+    const first = p.from ? parseDay(p.from) : dayStart(new Date());
+    const days = p.from && p.to ? Math.max(1, Math.round((parseDay(p.to) - first) / DAY) + 1) : 1;
+    for (let r = 0; r < runs; r++) {
+      const claimed = {};
+      for (let i = 0; i < visitors; i++) {
+        const f = (i + .5) / visitors * days, d = Math.floor(f);
+        const now = new Date(first.getFullYear(), first.getMonth(), first.getDate() + d); now.setTime(now.getTime() + a + (f - d) * len);
+        const z = draw(cfg, claimed, now, rnd);
+        if (!z) { none++; continue; }
+        claimed[z.id] = (claimed[z.id] || 0) + 1;
+        if (limited(z) && claimed[z.id] === z.stock) { outAt[z.id] = (outAt[z.id] || 0) + (i + 1) / visitors; outRuns[z.id] = (outRuns[z.id] || 0) + 1; }
+      }
+      for (const k in claimed) sum[k] = (sum[k] || 0) + claimed[k];
+    }
+    return {
+      none: none / runs,
+      rows: cfg.prizes.map(z => ({ id: z.id, name: z.name, avg: (sum[z.id] || 0) / runs, stock: limited(z) ? z.stock : null, outShare: (outRuns[z.id] || 0) / runs, outAt: outRuns[z.id] ? outAt[z.id] / outRuns[z.id] : null }))
+    };
+  }
+
+  return { openFraction, eligible, released, left, limited, pick, draw, simulate, random };
+})();
+if (typeof module !== "undefined") module.exports = Engine;
+
+</script><script>{
+let Z=[["Grand prize",1,3],["Gift card",6,40],["Tote bag",14,150],["Sticker",30,""]].map((a,i)=>({id:"p"+i,name:a[0],weight:a[1],stock:a[2]===""?null:a[2]})),k=9,tm;
+const $=s=>document.querySelector(s),mk=(t,p,...c)=>{const n=Object.assign(document.createElement(t),p);n.append(...c);return n},lim=(s,a,b)=>Math.min(b,Math.max(a,Math.round(+$(s).value)||a));
+const rows=()=>$("#rows").replaceChildren(...Z.map(z=>mk("div",{className:"r"},mk("input",{type:"text",value:z.name,maxLength:40,ariaLabel:"Prize",oninput:e=>{z.name=e.target.value;go()}}),mk("input",{type:"number",min:0,value:z.weight,ariaLabel:"Chance weight",oninput:e=>{z.weight=Math.max(0,+e.target.value||0);go()}}),mk("input",{type:"number",min:0,value:z.stock??"",ariaLabel:"Stock",oninput:e=>{z.stock=e.target.value===""?null:Math.max(0,Math.round(+e.target.value)||0);go()}}),mk("button",{type:"button",className:"x",textContent:"×",ariaLabel:"Remove "+z.name,onclick:()=>{Z=Z.filter(x=>x!==z);rows();go()}}))));
+function calc(){const v=lim("#v",1,20000),d=lim("#d",1,14),h=lim("#h",1,16),r=Engine.simulate({prizes:Z,pacing:{on:$("#p").checked,from:"2027-01-11",to:"2027-01-"+(10+d),open:"08:00",close:String(8+h).padStart(2,"0")+":00"}},v,v>4000?40:200);
+ const when=f=>{const t=f*d,day=Math.min(d,Math.floor(t)+1),hr=(t-day+1)*h;return (d>1?"day "+day+", ":"")+"hour "+Math.max(1,Math.ceil(hr))};
+ $("#out").replaceChildren(...r.rows.map(x=>{const out=x.outAt!==null&&x.outShare>=.05,b=mk("div",{className:"bar"+(out?" o":"")},mk("i",{}));b.firstChild.style.width=(x.stock===null?100*x.avg/v:100*x.avg/Math.max(1,x.stock))+"%";return mk("div",{},mk("b",{textContent:x.name||"Prize"}),mk("span",{textContent:"about "+Math.round(x.avg)+(x.stock===null?" given":" of "+x.stock+" given")}),mk("small",{textContent:x.stock===null?"No limit":out?"Runs out in "+Math.round(x.outShare*100)+"% of runs, on average around "+when(x.outAt):"Unlikely to run out"}),b)}));
+ $("#say").textContent=!Z.length?"Add a prize to start.":r.none>=.5?"About "+Math.round(r.none)+" players would find nothing left. Add stock or one prize without a limit.":"Every player gets a prize in this plan."}
+const go=()=>{clearTimeout(tm);tm=setTimeout(calc,150)};for(const s of["#v","#d","#h","#p"])$(s).oninput=go;$("#add").onclick=()=>{Z.push({id:"p"+k++,name:"New prize",weight:5,stock:20});rows();go()};rows();calc();
+}</script></body></html>
