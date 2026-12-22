@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Booth Quiz Kit</title>
+
+<style>
+:root{--bg:#FF5A36;--ink:#1A0A05;--a:#FFFFFF;--b:#1A0A05;--on-a:#1A0A05;--on-b:#fff;--f:system-ui,-apple-system,"Segoe UI","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f);overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
+:focus-visible{outline:4px solid var(--ink);outline-offset:4px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:6vmin;padding:7vmin}
+#stage{position:fixed;inset:0}
+.copy{display:flex;flex-direction:column;align-items:flex-start;gap:3vmin;min-width:0}
+#logo{max-height:12vmin;max-width:44vmin;object-fit:contain;object-position:left}
+h1{margin:0;font-weight:900;font-size:clamp(34px,11.5vmin,190px);line-height:1;letter-spacing:-.025em;text-wrap:balance;overflow-wrap:break-word;max-width:100%}
+.sub{margin:0;font-size:clamp(17px,3.1vmin,48px);line-height:1.4;max-width:24em;font-weight:500}
+.go{border:0;background:var(--a);color:var(--on-a);font-weight:800;font-size:clamp(20px,4.2vmin,64px);padding:.7em 1.5em;border-radius:.28em;line-height:1.1;transition:transform .12s}
+.go:active{transform:translateY(3px)}
+.board{background:var(--b);color:var(--on-b);border-radius:2vmin;padding:3.4vmin 3.6vmin;min-width:0;font-size:clamp(16px,3.3vmin,60px)}
+.board h2{margin:0 0 .5em;font-size:1em;font-weight:700;display:flex;justify-content:space-between;gap:1em}
+.board ol{list-style:none;margin:0;padding:0}
+.board li{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;gap:.5em;align-items:baseline;padding:.34em .5em;margin-inline:-.5em;border-radius:.25em;font-weight:600;line-height:1.25}
+.board li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board li b{font-variant-numeric:tabular-nums;font-weight:800}
+.board li:first-child{font-size:1.36em;font-weight:900;grid-template-columns:1.18em minmax(0,1fr) auto;gap:.37em;padding-inline:.37em;margin-inline:-.37em}
+.board li.me{background:var(--a);color:var(--on-a)}
+.board li.nil{opacity:.35}
+#field{position:fixed;inset:0;background:var(--bg);z-index:4;overflow:hidden;touch-action:none}
+#field.lit{background:var(--a);color:var(--on-a)}
+#field .mid{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:2vmin;padding:6vmin}
+#field .big{font-weight:900;font-size:clamp(80px,34vmin,620px);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#field .big.t{font-size:clamp(60px,min(27vmin,21vw),520px)}
+#field p{margin:0;font-size:clamp(20px,4.6vmin,80px);font-weight:700;line-height:1.3;max-width:22em}
+#hud{position:absolute;left:4vmin;right:4vmin;top:3vmin;display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:clamp(24px,6vmin,100px);line-height:1;font-variant-numeric:tabular-nums}
+#time{position:absolute;left:0;bottom:0;height:1.6vmin;width:100%;background:var(--a);transform-origin:0 50%}
+#grid{position:absolute;inset:13vmin 4vmin 5vmin;display:grid;gap:2vmin}
+#grid button{border:0;border-radius:2.4vmin;background:var(--b);padding:0;display:grid;place-items:center;min-width:0;min-height:0;overflow:hidden;touch-action:none}
+#grid svg,#grid img{width:min(62%,24vmin);height:62%;object-fit:contain;pointer-events:none}
+#grid .on{background:var(--a)}#grid .on svg{fill:var(--on-a)}
+#grid .no{background:var(--ink)}#grid .no svg{stroke:var(--bg);fill:none}
+#grid .hit{background:var(--ink)}
+.layer{position:fixed;inset:0;background:var(--a);color:var(--on-a);display:grid;place-items:center;padding:6vmin;overflow:auto;z-index:5}
+#result{z-index:6;background:var(--bg);color:var(--ink);place-items:stretch;padding:0}
+#result .duo{min-height:100%}
+#result h2.score{margin:0;font-weight:900;font-size:clamp(56px,24vmin,400px);line-height:.95;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#result h2.score.t{font-size:clamp(48px,min(19vmin,12vw),330px)}
+#result p{margin:0;font-size:clamp(18px,3.6vmin,60px);line-height:1.35;font-weight:600}
+#result .win{background:var(--a);color:var(--on-a);border-radius:1.4vmin;padding:2.4vmin 3vmin;max-width:100%}
+#result .win strong{display:block;font-size:1.5em;line-height:1.15;font-weight:900;overflow-wrap:anywhere}
+#result .win span{letter-spacing:.12em;font-weight:800}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}
+#lead form{width:min(100%,640px);display:grid;gap:18px;user-select:text;-webkit-user-select:text}
+#lead h2{margin:0;font-size:clamp(30px,6vmin,64px);line-height:1.08;font-weight:900}
+#lead label{display:grid;gap:6px;font-size:18px;font-weight:600}
+#lead input:not([type=checkbox]){font-size:22px;padding:14px 16px;border:0;border-radius:8px;background:#fff;color:#0B1020;width:100%}
+#lead .ck{grid-template-columns:30px 1fr;align-items:start;gap:12px;font-weight:500;line-height:1.45}
+#lead .ck input{width:26px;height:26px;margin:0}
+#lead .row{display:flex;gap:14px;flex-wrap:wrap}
+#lead .go{background:var(--on-a);color:var(--a);font-size:24px}
+#lead .go.alt{background:none;color:inherit;box-shadow:inset 0 0 0 3px currentColor}
+#lead .err{margin:0;font-weight:700;font-size:18px}
+#lead{background:var(--b);color:var(--on-b)}#lead .go{background:var(--a);color:var(--on-a)}#lead .go.alt{color:inherit}
+#corner{position:fixed;left:0;top:0;width:90px;height:90px;z-index:8;background:none;border:0;opacity:0}
+#demo{position:fixed;right:0;top:0;background:#0B1020;color:#fff;font-size:14px;padding:8px 14px;z-index:9}
+@media (max-aspect-ratio:1/1){
+  .duo{grid-template-columns:minmax(0,1fr);align-content:center;gap:5vmin}
+  h1{font-size:clamp(38px,14vw,170px)}.sub{font-size:clamp(17px,4.4vw,48px)}
+  .board{font-size:clamp(16px,4.2vw,46px);padding:5vmin}
+  #stage .copy{display:contents}#stage .board{order:1}#stage .cta{order:2}#stage .cta .go{width:100%}
+  #grid{inset:17vmin 4vmin 6vmin}
+}
+#second{position:fixed;inset:0;z-index:30;background:var(--bg);padding:6vmin;display:grid;align-content:center}
+#second .board{font-size:clamp(18px,4.6vmin,90px)}
+.qz{position:absolute;inset:13vmin 5vmin 6vmin;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:3vmin}.qt{margin:0;align-self:center;font-weight:900;font-size:clamp(26px,min(8vmin,5.2vw),130px);line-height:1.08;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:break-word;max-width:24em}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2vmin}.opts.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.opt{border:0;border-radius:1.6vmin;background:var(--a);color:var(--on-a);display:grid;grid-template-columns:auto minmax(0,1fr);gap:2.4vmin;align-items:center;text-align:left;padding:2.6vmin 3vmin;min-height:15vmin;font-weight:700;font-size:clamp(19px,min(4.4vmin,3.4vw),76px);line-height:1.15;touch-action:none;overflow-wrap:anywhere}.opt b{font-weight:900;opacity:.45}
+.opt.good{background:#0B8A4B;color:#fff}.opt.bad{background:var(--b);color:var(--on-b);text-decoration:line-through;text-decoration-thickness:.08em}.opt.dim{opacity:.4}.opt.good b,.opt.bad b{opacity:1}
+.tq{grid-template-rows:minmax(0,1fr) auto auto auto;gap:2.2vmin}.tq .opt{min-height:9.5vmin;padding:1.6vmin 2.6vmin;font-size:clamp(17px,min(3.5vmin,3vw),60px)}.tq .qt{font-size:clamp(24px,min(6.6vmin,4.8vw),110px)}.note2,.ans2{margin:0!important;font-weight:800!important;font-size:clamp(18px,3.4vmin,56px)!important;max-width:none!important}.ans2{background:#0B8A4B;color:#fff;border-radius:1.6vmin;padding:2vmin 3vmin;font-size:clamp(22px,5vmin,80px)!important}
+.teams{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2vmin}.team{border:0;border-radius:1.6vmin;background:var(--b);color:var(--on-b);padding:2.2vmin 2.6vmin;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;min-height:19vmin;text-align:left;touch-action:none;font-size:clamp(17px,min(4vmin,3vw),64px);font-weight:800;line-height:1.1}.team span{overflow-wrap:anywhere}.team b{font-size:1.9em;font-variant-numeric:tabular-nums}.team small{grid-column:1/-1;font-size:.6em;font-weight:600;opacity:.7}.team.live{background:var(--a);color:var(--on-a);box-shadow:0 0 0 1vmin var(--b)}.team.off{opacity:.35}
+.hostb{display:flex;gap:1.4vmin}.hb{border:0;border-radius:1vmin;background:var(--b);color:var(--on-b);font-weight:700;font-size:clamp(14px,2.4vmin,34px);padding:.6em 1em;line-height:1.1}.hb.go2{background:var(--a);color:var(--on-a)}.hb.quiet{background:none;color:inherit;opacity:.7}.nm2{font-size:max(28px,min(15vmin,9vw,64vw/var(--l)))!important;letter-spacing:-.03em;overflow-wrap:anywhere}
+#hud{font-size:clamp(20px,4.6vmin,80px)}
+@media (max-aspect-ratio:1/1){.nm2{font-size:max(28px,min(15vmin,128vw/var(--l)))!important}.qz{inset:15vmin 5vmin 7vmin}.opts,.opts.n3{grid-template-columns:minmax(0,1fr)}.opt{min-height:0;padding:4.4vmin 4vmin;font-size:clamp(19px,5vw,60px)}.tq .opt{padding:2.6vmin 4vmin;font-size:clamp(17px,4.2vw,50px)}.qt,.tq .qt{font-size:clamp(28px,8vw,110px)}.teams{grid-template-columns:repeat(min(2,var(--n)),minmax(0,1fr))}#hud{align-items:flex-start;gap:3vmin}.hostb{flex-wrap:wrap;justify-content:flex-end}}
+
+/* staff */
+#staff{position:fixed;inset:0;background:#F3F5F8;color:#121826;z-index:20;overflow:auto;font-size:15px;line-height:1.5;user-select:text;-webkit-user-select:text}
+#staff *{letter-spacing:normal}
+#staff :focus-visible{outline:3px solid #1F3BFF;outline-offset:2px}
+.sbar{position:sticky;top:0;background:#121826;color:#fff;display:flex;gap:6px;align-items:center;padding:10px 20px;flex-wrap:wrap;z-index:2}
+.sbar b{margin-right:14px;font-size:16px}
+.sbar button{background:none;border:0;color:#B9C2D4;padding:8px 12px;border-radius:6px;font-weight:600}
+.sbar button[aria-selected=true]{background:#fff;color:#121826}
+.sbar .end{margin-left:auto;background:#1F3BFF;color:#fff}
+.swrap{max-width:1040px;margin:0 auto;padding:26px 20px 90px;display:grid;gap:30px}
+.swrap h2{font-size:20px;margin:0 0 4px;line-height:1.3}
+.swrap p{margin:0;color:#4C566B;max-width:70ch}
+.swrap section{display:grid;gap:14px}
+.fl{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.fl label,.one{display:grid;gap:5px;font-weight:600;font-size:14px;align-content:start}
+.swrap input:not([type=checkbox]):not([type=color]):not([type=file]),.swrap select,.swrap textarea{border:1px solid #B7C0D0;background:#fff;border-radius:6px;padding:9px 10px;width:100%;min-width:0;font-size:15px}
+.swrap input[type=color]{width:100%;height:42px;border:1px solid #B7C0D0;border-radius:6px;background:#fff;padding:3px}
+.tg{display:flex!important;gap:10px;align-items:center;font-weight:600;font-size:14px}
+.tg input{width:20px;height:20px;margin:0}
+.bt{border:1px solid #121826;background:#fff;color:#121826;border-radius:6px;padding:9px 14px;font-weight:600;font-size:14px}
+.bt.p{background:#121826;color:#fff}.bt.d{border-color:#B3261E;color:#B3261E}.bt.d.sure{background:#B3261E;color:#fff}
+.bts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tw{overflow-x:auto;background:#fff;border:1px solid #D5DBE6;border-radius:8px}
+.tw table{border-collapse:collapse;width:100%;font-size:14px;min-width:720px}
+.tw th,.tw td{text-align:left;padding:9px 10px;border-bottom:1px solid #E6EAF1;font-variant-numeric:tabular-nums;vertical-align:middle}
+.tw th{font-size:13px;color:#4C566B;font-weight:600;white-space:nowrap}
+.tw tr:last-child td{border-bottom:0}
+.tw td input[type=number]{width:92px!important}
+.warn{background:#FFF1C9;color:#5B4300!important;padding:10px 14px;border-radius:6px;max-width:none!important}
+.ok{background:#DDF3E4;color:#0E4A26!important;padding:10px 14px;border-radius:6px;max-width:none!important}
+.stats{display:flex;gap:34px;flex-wrap:wrap}.stats div{display:grid}.stats strong{font-size:30px;line-height:1.15;font-variant-numeric:tabular-nums}.stats span{color:#4C566B;font-size:14px}
+#pinbox{position:fixed;inset:0;background:#121826;color:#fff;z-index:21;display:grid;place-items:center}
+#pinbox form{display:grid;gap:14px;width:min(300px,80vw)}
+#pinbox input{font-size:28px;text-align:center;padding:12px;border-radius:8px;border:0;color:#121826;background:#fff;letter-spacing:.3em;width:100%}
+#pinbox p{margin:0;min-height:1.5em}
+@media (prefers-reduced-motion:reduce){.go{transition:none}}
+</style>
+</head>
+<body>
+<main id="stage" class="duo">
+  <div class="copy">
+    <div class="copy head"><img id="logo" alt="" hidden><h1 id="title"></h1><p class="sub" id="subtitle"></p></div>
+    <div class="cta"><button class="go" id="go" type="button"></button></div>
+  </div>
+  <div class="board" id="board"></div>
+</main>
+<div id="field" hidden></div>
+<button id="corner" type="button" aria-label="Staff panel: press and hold"></button>
+<div id="lead" class="layer" hidden></div>
+<div id="result" class="layer" hidden role="status" aria-live="polite"></div>
+<canvas id="fx"></canvas>
+<div id="demo" hidden></div>
+<div id="pinbox" hidden></div>
+<div id="staff" hidden></div>
+<script>
+/* Scoring, ranking and prize goals. No DOM access, so it can be tested on its own. */
+const Engine = (() => {
+  const LOW = { solo: false, teams: false };           // is a lower score better?
+  const better = (mode, a, b) => LOW[mode] ? a < b : a > b;
+  const reached = (mode, score, goal) => LOW[mode] ? score <= goal : score >= goal;
+  const day = t => { const d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+
+  /* Best first. Equal scores keep the order they were set in. */
+  function board(log, mode, today, now) {
+    return log.filter(r => r.mode === mode && !r.hide && (!today || day(r.t) === day(now)))
+      .slice().sort((a, b) => better(mode, a.score, b.score) ? -1 : better(mode, b.score, a.score) ? 1 : a.t - b.t);
+  }
+  const rank = (log, rec, today, now) => board(log, rec.mode, today, now).indexOf(rec) + 1;
+
+  const limited = z => z.stock !== null && z.stock !== "" && z.stock !== undefined;
+  const left = (z, claimed) => limited(z) ? Math.max(0, z.stock - (claimed[z.id] || 0)) : Infinity;
+
+  /* The hardest goal the player reached that still has stock. */
+  function prize(tiers, mode, score, claimed) {
+    return tiers.filter(z => reached(mode, score, z.goal) && left(z, claimed) > 0)
+      .sort((a, b) => better(mode, a.goal, b.goal) ? -1 : 1)[0] || null;
+  }
+
+  function random() {
+    const c = typeof crypto !== "undefined" && crypto.getRandomValues ? crypto : null;
+    if (!c) return Math.random();
+    const u = new Uint32Array(1); c.getRandomValues(u); return u[0] / 4294967296;
+  }
+  /* A random cell that is not in the list of cells to avoid. */
+  function cell(n, avoid) { const free = []; for (let i = 0; i < n; i++) if (!avoid.includes(i)) free.push(i); return free.length ? free[Math.floor(random() * free.length)] : -1; }
+
+  function show(mode, score) { return String(score); }
+
+  return { LOW, better, reached, board, rank, limited, left, prize, random, cell, show };
+})();
+if (typeof module !== "undefined") module.exports = Engine;
+
+</script>
+<script>
+(() => {
+"use strict";
+const DEMO = "demo" === "demo", DEMO_MAX = 20, KEY = "boothquiz.v1";
+const $ = s => document.querySelector(s);
+const el = (t, p = {}, ...c) => { const n = document.createElement(t); for (const k in p) { if (k === "on") for (const e in p.on) n.addEventListener(e, p.on[e]); else if (k in n && k !== "list") n[k] = p[k]; else n.setAttribute(k, p[k]); } n.append(...c.filter(x => x !== null && x !== undefined)); return n; };
+const REDUCED = matchMedia("(prefers-reduced-motion:reduce)").matches, SECOND = location.hash === "#board";
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const MODES = ["solo", "teams"], FIELDS = ["name", "email", "phone", "company"];
+
+const T = {
+ en: { bank: "Which planet is closest to the Sun?|Mercury|Venus|Mars|Earth\nHow many sides does a hexagon have?|6|5|7|8\nWhat is the largest ocean on Earth?|Pacific|Atlantic|Indian|Arctic\nWhich metal is liquid at room temperature?|Mercury|Tin|Zinc|Lead\nHow many minutes are there in a full day?|1,440|1,240|1,600|2,400\nWhich gas do plants take in to make sugar?|Carbon dioxide|Oxygen|Nitrogen|Helium\nWhat is the capital of Canada?|Ottawa|Toronto|Vancouver|Montreal\nHow many keys does a standard piano have?|88|76|92|64\nWhich animal is the tallest in the world?|Giraffe|Elephant|Ostrich|Camel\nWhat does the \"U\" stand for in USB?|Universal|United|Unified|Ultra\nWhich colour do you get by mixing blue and yellow paint?|Green|Purple|Orange|Brown\nHow many players from one team are on the field in football (soccer)?|11|9|10|12\nWhich country is home to Machu Picchu?|Peru|Chile|Bolivia|Mexico\nWhat is the freezing point of water in Fahrenheit?|32|0|10|100\nWhich instrument has 47 strings in its concert version?|Harp|Violin|Guitar|Cello\nWhat is the smallest prime number?|2|1|3|0\nWhich desert covers much of northern Africa?|Sahara|Gobi|Atacama|Kalahari\nHow many bones does an adult human usually have?|206|106|306|256\nWhich paper size is exactly twice as large as A4?|A3|A5|A2|B4\nWhat is the chemical symbol for gold?|Au|Ag|Go|Gd", noq: "Add at least one question first.", hostk: "Host keys: Y right, N wrong, → next", answer: "Answer", end: "End game", tie: "It is a tie", win: "{t} wins", fin: "See the result", nextQ: "Next question", showA: "Show answer", ans: "{t}, your answer", buzz: "Press your button", timeout: "Time is up", wrong: "Wrong", right: "Right", q: "Question {i} of {n}", few: "There are only {n} questions, so games are shorter.", qLoad: "Start from the built-in questions", qImp: "Import CSV", qBad: "Line {i} needs a question and an answer.", qD: "Using the {n} built-in general knowledge questions.", qN: "{n} questions with choices, {m} open questions.", qPh: "What colour is our logo? | Green | Blue | Red | Black", qP: "One question per line: the question, the right answer, then up to three wrong answers. Separate them with a vertical bar | or paste straight from a spreadsheet. A line with only a question and an answer is used in the team quiz.", qT: "Your questions", press: "Press it now", setk: "Set button", tKey: "Button", tName: "Team name", tmP: "Press Set button, then press the team's key or USB button.", tmT: "Teams and buttons", rnd: "Pick questions at random", opts: "Show the possible answers in the team quiz", nt: "Teams", minus: "Points lost for a wrong answer", asec: "Seconds to answer after the buzzer", qsec: "Seconds per question", nq: "Questions per game", start: "Play", title: {"solo": "How much do you know?", "teams": "Beat the other team"},
+  how: {"solo": "{n} questions. A right answer is worth 100 points, and up to 50 more if you are quick.", "teams": "Press your button first, then answer. A wrong answer gives the others a chance."},
+  name3: {"solo": "Quiz for one player", "teams": "Team buzzer quiz"}, unit: {"solo": "points", "teams": "points"},
+  today: "Today's best", all: "Event best", waitc: "Wait for it", now: "Now!", early: "Too early", tapStop: "Tap anywhere to stop", round: "Round {i} of {n}", hidden: "Keep counting",
+  you: "{n} right", rank: "You are number {r} today", rankAll: "You are number {r} at this event", first: "New top score!", won: "You reached a prize", code: "Show code {c} to our staff", none: "Thanks for playing", again: "Next player",
+  tell: "Who is playing?", nick: "Name on the board", guest: "Player {n}", name: "Full name", email: "Email", phone: "Phone", company: "Company", cont: "Continue", back: "Back", need: "Please fill in every field.", badEmail: "That email address looks incomplete.", needConsent: "Please tick the box to continue.", played: "This contact has already played.",
+  staff: "Staff panel", pin: "Staff PIN", badPin: "Wrong PIN", open: "Open", close: "Back to game", tabs: ["Game", "Prizes", "Look", "Sign-up", "Results", "Device"],
+  gmT: "Game", gmP: "Each game keeps its own leaderboard and its own prize goals.", fGame: "Game", secs: "Length in seconds", grid: "Targets on screen", decoy: "Show crosses to avoid", pace: "Speed", paces: ["Relaxed", "Normal", "Fast"], target: "Target time in seconds", hideAfter: "Hide the clock after (seconds, 0 = never)", rounds: "Rounds", scope: "Leaderboard shows", sToday: "Today only", sAll: "The whole event", idle: "Seconds before the result screen resets", btn: "In the solo quiz, players tap an answer or press 1 to 4. In the team quiz, each team has a big button on the screen and a key of its own, so USB buttons that type a key work too.",
+  pzT: "Prize goals for {g}", pzHi: "A player gets the hardest goal they reach that still has stock. Goals are points: higher is harder. The most a player can score is 150 for each question.", pzLo: "A player gets the hardest goal they reach that still has stock. Goals are milliseconds: lower is harder.", cName: "Prize", cG: "Goal", cS: "Stock", cGiven: "Given", cR: "Players who reached it", add: "Add prize", del: "Remove", tune: "Play a few rounds with your team before you open, then set the goals from the last column.",
+  lkT: "Text and logo", fTitle: "Headline (empty = standard text)", fSub: "Line below (empty = standard text)", fLang: "Language", fLogo: "Logo (PNG or SVG)", rm: "Remove logo", onT: "Put the logo on the targets", lkC: "Colours", cBg: "Background", cInk: "Text", cA: "Main colour", cB: "Panel colour", sound: "Sound",
+  suT: "Before playing", askNick: "Ask for a name to show on the board", askNickP: "Only this name is shown on screen. When off, players are numbered.", suP: "Contact details are stored only in this browser until you export or delete them.", suOn: "Ask for contact details", fields: "Fields", once: "One play per email or phone", consent: "Consent text (shown with a checkbox)",
+  reT: "Results", plays: "Plays", prizes: "Prizes won", given: "Handed over", exp: "Export CSV", log: "Latest 100 plays", when: "Time", who: "Contact", score: "Score", red: "Handed over", onb: "On board", empty: "No plays yet.", clr: "Delete all plays and contacts", sure: "Tap again to delete for good", clrP: "This also clears the leaderboards and sets every prize back to its full stock.",
+  dvT: "Move this setup to another device", dvP: "Saves games, goals, look and sign-up settings. Results are not included.", save: "Save setup file", load: "Load setup file", bad: "That file is not a Booth Quiz Kit setup.", loaded: "Setup loaded.", pinT: "Staff PIN", pinP: "Keeps visitors out of this panel. It is not a security lock: anyone who can use the browser's own tools can read the stored data.", newPin: "PIN (4 to 8 digits, empty for none)", fs: "Full screen", scT: "Leaderboard on a second screen", scP: "Opens the leaderboard in its own window. Drag it to a TV on the same computer. It updates by itself.", scB: "Open leaderboard window",
+  demo: "Demo: 20 plays, no export", demoEnd: "The demo is limited to 20 plays. Reload the page to try again.", demoNo: "This is part of the full version.", full: "Storage is full or blocked. Results are not being saved. Export now." },
+ zh: { bank: "離太陽最近的行星是哪一顆？|水星|金星|火星|地球\n六邊形有幾個邊？|6|5|7|8\n地球上最大的海洋是哪一個？|太平洋|大西洋|印度洋|北冰洋\n哪一種金屬在室溫下是液體？|汞|錫|鋅|鉛\n一天總共有幾分鐘？|1,440|1,240|1,600|2,400\n植物行光合作用時吸收哪一種氣體？|二氧化碳|氧氣|氮氣|氦氣\n臺灣最高的山是哪一座？|玉山|雪山|合歡山|阿里山\n標準鋼琴有幾個琴鍵？|88|76|92|64\n世界上最高的動物是哪一種？|長頸鹿|大象|鴕鳥|駱駝\n藍色和黃色顏料混在一起會變成什麼顏色？|綠色|紫色|橘色|棕色\n足球比賽一隊有幾個人在場上？|11|9|10|12\n馬丘比丘在哪一個國家？|秘魯|智利|玻利維亞|墨西哥\n最小的質數是多少？|2|1|3|0\n成年人通常有幾塊骨頭？|206|106|306|256\n哪一種紙的面積剛好是 A4 的兩倍？|A3|A5|A2|B4\n金的化學符號是什麼？|Au|Ag|Go|Gd", noq: "請先加入至少一題。", hostk: "主持人按鍵：Y 答對、N 答錯、→ 下一題", answer: "答案", end: "結束遊戲", tie: "平手", win: "{t} 獲勝", fin: "看結果", nextQ: "下一題", showA: "公布答案", ans: "{t}，請回答", buzz: "請按鈕搶答", timeout: "時間到", wrong: "答錯了", right: "答對了", q: "第 {i} 題，共 {n} 題", few: "只有 {n} 題，所以每場會比較短。", qLoad: "從內建題目開始改", qImp: "匯入 CSV", qBad: "第 {i} 行需要題目和答案。", qD: "目前使用內建的 {n} 題常識題。", qN: "{n} 題選擇題，{m} 題開放題。", qPh: "我們的標誌是什麼顏色？ | 綠色 | 藍色 | 紅色 | 黑色", qP: "一行一題：題目、正確答案，接著最多三個錯誤答案。用直線 | 分開，或直接從試算表貼上。只有題目和答案的那一行會用在團隊搶答。", qT: "您的題目", press: "現在按下", setk: "設定按鈕", tKey: "按鈕", tName: "隊名", tmP: "按「設定按鈕」，再按下該隊的按鍵或 USB 按鈕。", tmT: "隊伍與按鈕", rnd: "隨機抽題", opts: "團隊搶答時顯示選項", nt: "隊伍數", minus: "答錯扣幾分", asec: "搶到後的作答秒數", qsec: "每題秒數", nq: "每場題數", start: "開始挑戰", title: {"solo": "你知道多少？", "teams": "搶答對決"},
+  how: {"solo": "共 {n} 題。答對得 100 分，越快最多再加 50 分。", "teams": "先按鈕再回答，答錯就換別隊。"},
+  name3: {"solo": "單人問答", "teams": "團隊搶答"}, unit: {"solo": "分", "teams": "分"},
+  today: "今日排行", all: "活動總排行", waitc: "等一下", now: "快點！", early: "太早了", tapStop: "點任何地方停錶", round: "第 {i} 回合，共 {n} 回合", hidden: "繼續默數",
+  you: "答對 {n} 題", rank: "你是今天第 {r} 名", rankAll: "你是活動第 {r} 名", first: "新的第一名！", won: "達成獎品門檻", code: "請出示代碼 {c} 給工作人員", none: "謝謝參加", again: "下一位",
+  tell: "請問怎麼稱呼？", nick: "排行榜上的名字", guest: "玩家 {n}", name: "姓名", email: "Email", phone: "手機", company: "公司", cont: "繼續", back: "返回", need: "請填寫所有欄位。", badEmail: "Email 格式不完整。", needConsent: "請勾選同意後再繼續。", played: "這個聯絡方式已經玩過了。",
+  staff: "工作人員面板", pin: "工作人員 PIN", badPin: "PIN 不正確", open: "開啟", close: "回到遊戲", tabs: ["遊戲", "獎品", "外觀", "留資料", "結果", "裝置"],
+  gmT: "遊戲", gmP: "每種遊戲有自己的排行榜和獎品門檻。", fGame: "遊戲", secs: "遊戲秒數", grid: "畫面上的格數", decoy: "出現不能碰的叉叉", pace: "速度", paces: ["輕鬆", "一般", "快速"], target: "目標秒數", hideAfter: "幾秒後隱藏時鐘（0 代表不隱藏）", rounds: "回合數", scope: "排行榜顯示", sToday: "只有今天", sAll: "整場活動", idle: "結果畫面幾秒後重置", btn: "單人問答可點選答案或按 1 到 4。團隊搶答時，每隊在螢幕上有一個大按鈕，也有自己的按鍵，所以會送出按鍵的 USB 按鈕也能用。",
+  pzT: "「{g}」的獎品門檻", pzHi: "玩家會得到達成門檻中最難、而且還有庫存的獎品。門檻是分數，越高越難。每題最高 150 分。", pzLo: "玩家會得到達成門檻中最難、而且還有庫存的獎品。門檻是毫秒，越低越難。", cName: "獎品", cG: "門檻", cS: "庫存", cGiven: "已送出", cR: "達成的玩家", add: "新增獎品", del: "移除", tune: "開場前先和同事玩幾輪，再依最後一欄調整門檻。",
+  lkT: "文字與標誌", fTitle: "主標題（留空用預設文字）", fSub: "說明文字（留空用預設文字）", fLang: "語言", fLogo: "標誌（PNG 或 SVG）", rm: "移除標誌", onT: "把標誌放在目標上", lkC: "顏色", cBg: "背景", cInk: "文字", cA: "主色", cB: "面板色", sound: "音效",
+  suT: "遊戲開始前", askNick: "詢問排行榜上的名字", askNickP: "螢幕上只會顯示這個名字。關閉時會自動編號。", suP: "聯絡資料只存在這個瀏覽器裡，直到您匯出或刪除。", suOn: "收集聯絡資料", fields: "欄位", once: "每個 Email 或手機限玩一次", consent: "同意文字（會搭配勾選框）",
+  reT: "結果", plays: "遊玩次數", prizes: "獲獎次數", given: "已交付", exp: "匯出 CSV", log: "最近 100 筆", when: "時間", who: "聯絡資料", score: "成績", red: "已交付", onb: "上榜", empty: "還沒有紀錄。", clr: "刪除所有紀錄與聯絡資料", sure: "再按一次就會永久刪除", clrP: "排行榜會清空，所有獎品庫存也會還原。",
+  dvT: "把設定搬到另一台裝置", dvP: "會儲存遊戲、門檻、外觀與留資料設定，不包含結果。", save: "儲存設定檔", load: "載入設定檔", bad: "這不是 Booth Quiz Kit 的設定檔。", loaded: "設定已載入。", pinT: "工作人員 PIN", pinP: "用來避免訪客誤入面板，不是安全鎖：會用瀏覽器開發工具的人仍讀得到資料。", newPin: "PIN（4 到 8 位數字，留空代表不使用）", fs: "全螢幕", scT: "第二螢幕顯示排行榜", scP: "用另一個視窗開啟排行榜，拖到同一台電腦接的電視上，會自動更新。", scB: "開啟排行榜視窗",
+  demo: "試用版：20 次，不能匯出", demoEnd: "試用版限玩 20 次，重新整理可以再試。", demoNo: "這是完整版功能。", full: "儲存空間已滿或被封鎖，結果沒有存下來，請立刻匯出。" }
+};
+const PRESETS = { Ember: ["#FF5A36", "#1A0A05", "#FFFFFF", "#1A0A05"], Track: ["#D9341E", "#FFFFFF", "#FFFFFF", "#3A0A05"], Court: ["#0E4D3A", "#F4FFF6", "#C8F04B", "#062A1F"], Studio: ["#FFFFFF", "#111111", "#111111", "#ECEEF2"] };
+const uid = () => Math.random().toString(36).slice(2, 9);
+const DEF = () => ({ quiz: 1, title: "", subtitle: "", lang: "en", mode: "solo", nq: 8, qsec: 12, asec: 8, minus: 0, nt: 2, opts: true, rnd: true, names: ["Team A", "Team B", "Team C", "Team D"], keys: ["1", "2", "3", "4"], own: "", today: true, idle: 20, logo: "", onTarget: true, colors: PRESETS.Ember.slice(), sound: true, pin: "", nick: true,
+  tiers: { solo: [{ id: "p1", name: "Grand prize", goal: 1050, stock: 5 }, { id: "p2", name: "Tote bag", goal: 700, stock: 40 }, { id: "p3", name: "Sticker", goal: 200, stock: null }], teams: [] },
+  lead: { on: false, fields: ["name", "email"], once: true, consent: "I agree to be contacted about this event." } });
+
+/* Setup files come from outside, so every value is checked before use. */
+function clean(c) {
+  const d = DEF(); if (!c || typeof c !== "object") return d;
+  const str = (v, f, n) => typeof v === "string" ? v.slice(0, n) : f, num = (v, f, a, b) => v !== null && v !== "" && Number.isFinite(+v) ? Math.min(b, Math.max(a, +v)) : f, arr = (v, f, n) => f.map((x, i) => str((Array.isArray(v) ? v : [])[i], x, n) || x);
+  const o = { quiz: 1, title: str(c.title, "", 80), subtitle: str(c.subtitle, "", 160), lang: T[c.lang] ? c.lang : "en", mode: MODES.includes(c.mode) ? c.mode : "solo", nq: Math.round(num(c.nq, 8, 1, 50)), qsec: num(c.qsec, 12, 3, 120), asec: num(c.asec, 8, 3, 120), minus: Math.round(num(c.minus, 0, 0, 1000)), nt: [2, 3, 4].includes(+c.nt) ? +c.nt : 2, opts: c.opts !== false, rnd: c.rnd !== false, names: arr(c.names, d.names, 24), keys: arr(c.keys, d.keys, 20), own: str(c.own, "", 200000), today: c.today !== false, idle: num(c.idle, 20, 3, 600), onTarget: true,
+    logo: typeof c.logo === "string" && /^data:image\/(png|jpeg|webp|svg\+xml|gif);/.test(c.logo) ? c.logo : "", colors: d.colors.map((f, i) => /^#[0-9a-f]{6}$/i.test((c.colors || [])[i]) ? c.colors[i] : f), sound: c.sound !== false, pin: /^\d{4,8}$/.test(c.pin || "") ? c.pin : "", nick: c.nick !== false, tiers: {} };
+  for (const m of MODES) o.tiers[m] = (c.tiers && Array.isArray(c.tiers[m]) ? c.tiers[m] : d.tiers[m]).slice(0, 12).filter(z => z && typeof z === "object").map(z => ({ id: str(z.id, "", 20) || uid(), name: str(z.name, "Prize", 60), goal: num(z.goal, 0, 0, 1e6), stock: z.stock === null || z.stock === "" || z.stock === undefined ? null : Math.round(num(z.stock, 0, 0, 1e7)) }));
+  const l = c.lead || {}; o.lead = { on: !!l.on, fields: FIELDS.filter(f => (Array.isArray(l.fields) ? l.fields : d.lead.fields).includes(f)), once: l.once !== false, consent: str(l.consent, d.lead.consent, 1000) };
+  return o;
+}let S = { cfg: DEF(), claimed: {}, log: [] }, saveFailed = false;
+function load() {  }
+function save() {  }
+load();
+const t = (k, v = {}) => { let s = T[S.cfg.lang][k]; for (const n in v) s = s.replaceAll(`{${n}}`, v[n]); return s; };
+const tm = (k, m = S.cfg.mode) => T[S.cfg.lang][k][m].replaceAll("{n}", Math.min(S.cfg.nq, bank(true).list.length));
+/* One question per line. Tabs (pasted from a sheet) or vertical bars split the cells. */
+function bank(choice, text = S.cfg.own) { const src = text.trim() ? text : T[S.cfg.lang].bank, bad = [], list = []; src.split(/\r?\n/).forEach((l, i) => { if (!l.trim()) return; const c = l.split(l.includes("\t") ? "\t" : "|").map(s => s.trim()); if (!c[0] || !c[1]) return bad.push(i + 1); list.push({ q: c[0], a: c[1], w: [...new Set(c.slice(2).filter(x => x && x !== c[1]))].slice(0, 3) }); }); return { list: choice ? list.filter(x => x.w.length) : list, bad }; }
+const tiers = () => S.cfg.tiers[S.cfg.mode];
+
+/* ---------- colours and sound ---------- */
+const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+const on = h => lum(h) > .36 ? "#0B1020" : "#FFFFFF";
+function paint() {
+  const [bg, ink, a, b] = S.cfg.colors, r = document.documentElement.style;
+  for (const [k, v] of Object.entries({ "--bg": bg, "--ink": ink, "--a": a, "--b": b, "--on-a": on(a), "--on-b": on(b) })) r.setProperty(k, v);
+  document.documentElement.lang = S.cfg.lang === "zh" ? "zh-Hant" : "en";
+  $("#title").textContent = S.cfg.title || tm("title"); $("#subtitle").textContent = S.cfg.subtitle || tm("how");
+  $("#logo").hidden = !S.cfg.logo; if (S.cfg.logo) $("#logo").src = S.cfg.logo;
+  $("#demo").hidden = !DEMO; $("#demo").textContent = t("demo");
+}
+let ac; const tone = (f, d, v = .12, type = "square", at = 0) => { if (!S.cfg.sound) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); const o = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime + at; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, s); g.gain.exponentialRampToValueAtTime(.0001, s + d); o.connect(g).connect(ac.destination); o.start(s); o.stop(s + d); } catch (e) {} };
+const fanfare = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .35, .12, "triangle", i * .11));
+
+/* ---------- leaderboard ---------- */
+function drawBoard(node, me) {
+  const C = S.cfg, all = Engine.board(S.log, C.mode, C.today, Date.now()), n = innerWidth <= innerHeight && !SECOND ? 5 : 8, top = all.slice(0, n), rows = [];
+  for (let i = 0; i < n; i++) { const r = top[i]; rows.push(el("li", { className: r ? r === me ? "me" : "" : "nil" }, el("i", { textContent: i + 1, style: "font-style:normal" }), el("span", { textContent: r ? r.nick : "–" }), el("b", { textContent: r ? Engine.show(C.mode, r.score) : "" }))); }
+  if (me && !top.includes(me) && all.includes(me)) rows[n - 1] = el("li", { className: "me" }, el("i", { textContent: all.indexOf(me) + 1, style: "font-style:normal" }), el("span", { textContent: me.nick }), el("b", { textContent: Engine.show(C.mode, me.score) }));
+  node.replaceChildren(el("h2", {}, el("span", { textContent: t(C.today ? "today" : "all") }), el("span", { textContent: tm("unit") })), el("ol", {}, ...rows));
+}
+
+/* ---------- flow ---------- */
+let view = "attract", idleTimer, tap = null, resultAt = 0;
+function attract() { view = "attract"; clearTimeout(idleTimer); for (const s of ["#result", "#lead", "#field"]) $(s).hidden = true; $("#field").className = ""; stopFx(); paint(); $("#go").textContent = t("start"); $("#go").disabled = false; drawBoard($("#board")); }
+const code = () => { const A = "ACDEFGHJKMNPQRTUVWXY34679"; let s = ""; for (let i = 0; i < 5; i++) s += A[Math.floor(Engine.random() * A.length)]; return s; };
+async function begin() {
+  if (view !== "attract") return; view = "form";
+  if (DEMO && S.log.length >= DEMO_MAX) { $("#subtitle").textContent = t("demoEnd"); view = "attract"; return; }
+  if (S.cfg.mode === "teams") return teams();
+  let who = {}; if (S.cfg.nick || (S.cfg.lead.on && S.cfg.lead.fields.length)) { who = await askWho(); if (!who) return attract(); }
+  view = "play"; document.activeElement?.blur(); const mode = S.cfg.mode, F = $("#field"); F.className = ""; F.hidden = false; await countIn();
+  const raw = await ({ solo: playSolo })[mode](F); tap = null;
+  const z = Engine.prize(tiers(), mode, raw.score, S.claimed), { nick, ...lead } = who;
+  const rec = { t: Date.now(), mode, nick: nick || t("guest", { n: S.log.length + 1 }), score: raw.score, raw: raw.raw ?? null, tier: z ? z.id : "", prize: z ? z.name : "", code: z ? code() : "", lead, done: false, hide: false };
+  if (z) S.claimed[z.id] = (S.claimed[z.id] || 0) + 1; S.log.push(rec); save(); await wait(raw.pause ?? 700); result(rec);
+}
+async function countIn() {
+  const F = $("#field"), b = el("div", { className: "big" }); F.replaceChildren(el("div", { className: "mid" }, el("p", { textContent: S.cfg.subtitle || tm("how") }), b));
+  for (const n of [3, 2, 1]) { b.textContent = n; tone(440, .12); await wait(800); } tone(880, .3);
+}
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Engine.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const deal = choice => { const L = bank(choice).list; return (S.cfg.rnd ? shuffle(L) : L).slice(0, S.cfg.nq); };
+const LET = ["A", "B", "C", "D"];
+const options = (q, cb) => { const o = shuffle([q.a, ...q.w]), n = o.map((x, i) => el("button", { type: "button", className: "opt", tabIndex: -1 }, el("b", { textContent: LET[i] }), el("span", { textContent: x }))); n.forEach((b, i) => b.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); cb(i); }); return { o, n, box: el("div", { className: "opts n" + o.length }, ...n), mark(pick) { n.forEach((b, i) => { b.classList.add(o[i] === q.a ? "good" : i === pick ? "bad" : "dim"); }); } }; };
+let teamKey = null, capture = null;
+async function playSolo(F) {
+  const L = deal(true), n = L.length; let pts = 0, ok = 0; if (!n) return { score: 0, raw: 0, pause: 0 };
+  for (let i = 0; i < n; i++) { const q = L[i], bar = el("div", { id: "time" }), sc = el("span", { textContent: pts }), ms = S.cfg.qsec * 1000; let hit;
+    const got = await new Promise(done => { hit = done; const O = options(q, k => hit(k)); F._o = O; F.replaceChildren(el("div", { id: "hud" }, el("span", { textContent: t("q", { i: i + 1, n }) }), sc), el("div", { className: "qz" }, el("h2", { className: "qt", textContent: q.q }), O.box), bar);
+      teamKey = e => { const k = "1234".indexOf(e.key) >= 0 ? "1234".indexOf(e.key) : "abcd".indexOf(e.key.toLowerCase()); if (k >= 0 && k < O.o.length && !e.repeat) { e.preventDefault(); hit(k); } };
+      const t0 = performance.now(); const f = () => { if (F._o !== O || O.done) return; const l = 1 - (performance.now() - t0) / ms; bar.style.transform = `scaleX(${Math.max(0, l)})`; O.left = Math.max(0, l); if (l <= 0) return hit(-1); requestAnimationFrame(f); }; f(); });
+    const O = F._o; O.done = true; teamKey = null; const right = got >= 0 && O.o[got] === q.a; O.mark(got); if (right) { ok++; pts += 100 + Math.round(50 * O.left); tone(760, .25, .12, "triangle"); } else tone(150, .4); sc.textContent = pts; await wait(right ? 900 : 1700); }
+  return { score: pts, raw: ok, pause: 0 };
+}
+/* ---------- team buzzer quiz ---------- */
+const keyName = k => k === " " ? "Space" : k.length === 1 ? k.toUpperCase() : k;
+async function teams() {
+  const C = S.cfg, F = $("#field"), L = deal(false).slice(0, DEMO ? 5 : 50), n = L.length, N = C.nt, pts = Array(N).fill(0); if (!n) { $("#subtitle").textContent = t("noq"); view = "attract"; return; }
+  view = "play"; F.className = ""; F.hidden = false; let quit = false;
+  for (let i = 0; i < n && !quit; i++) { const q = L[i], out = new Set(); let who = -1, state = "ask", tmr, resolve; const next = new Promise(r => resolve = r), O = q.w.length && C.opts ? options(q, k => { if (state === "lock") judge(O.o[k] === q.a, k); }) : null, bar = el("div", { id: "time" }), note = el("p", { className: "note2" }), ansEl = el("p", { className: "ans2", hidden: true }), host = el("div", { className: "hostb" });
+    const P = C.names.slice(0, N).map((nm, k) => { const b = el("button", { type: "button", className: "team", tabIndex: -1 }, el("span", { textContent: nm }), el("b", { textContent: pts[k] }), el("small", { textContent: keyName(C.keys[k]) })); b.onpointerdown = e => { e.preventDefault(); buzz(k); }; return b; });
+    const hb = (x, f, c = "") => { const b = el("button", { type: "button", className: "hb " + c, tabIndex: -1, textContent: x }); b.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); f(); }; return b; };
+    const draw = () => { P.forEach((b, k) => { b.className = "team" + (k === who ? " live" : out.has(k) || (who >= 0) ? " off" : ""); b.children[1].textContent = pts[k]; }); note.textContent = state === "ask" ? t("buzz") : state === "lock" ? t("ans", { t: C.names[who] }) : ""; host.replaceChildren(...(state === "lock" ? [hb(t("right"), () => judge(true)), hb(t("wrong"), () => judge(false))] : state === "ask" ? [hb(t("showA"), reveal)] : [hb(i + 1 < n ? t("nextQ") : t("fin"), resolve, "go2")]), hb(t("end"), () => { quit = true; clearTimeout(tmr); resolve(); }, "quiet")); };
+    const run = () => { bar.style.transition = "none"; bar.style.transform = "scaleX(1)"; bar.getBoundingClientRect(); bar.style.transition = `transform ${C.asec}s linear`; bar.style.transform = "scaleX(0)"; clearTimeout(tmr); tmr = setTimeout(() => judge(false), C.asec * 1000); };
+    const buzz = k => { if (state !== "ask" || out.has(k)) return; state = "lock"; who = k; tone(330 + k * 110, .35, .16, "sawtooth"); run(); draw(); };
+    const judge = (ok, pick = -1) => { if (state !== "lock") return; clearTimeout(tmr); bar.style.transition = "none"; bar.style.transform = "scaleX(0)"; if (ok) { pts[who] += 100; fanfare(); return reveal(); } pts[who] -= C.minus; tone(140, .5); out.add(who); if (O && pick >= 0) O.n[pick].classList.add("bad"); who = -1; if (out.size >= N) return reveal(); state = "ask"; draw(); };
+    const reveal = () => { clearTimeout(tmr); state = "done"; if (O) O.mark(-1); ansEl.hidden = !!O; ansEl.textContent = `${t("answer")}: ${q.a}`; draw(); };
+    teamKey = e => { if (e.repeat) return; const k = C.keys.slice(0, N).indexOf(e.key), l = e.key.toLowerCase(); if (state === "ask" && k >= 0) { e.preventDefault(); buzz(k); } else if (state === "lock" && l === "y") judge(true); else if (state === "lock" && l === "n") judge(false); else if (e.key === "ArrowRight" || (e.key === "Enter" && state === "done" && k < 0)) { e.preventDefault(); state === "done" ? resolve() : state === "ask" && reveal(); } else if (e.key === " ") e.preventDefault(); };
+    F.replaceChildren(el("div", { id: "hud" }, el("span", { textContent: t("q", { i: i + 1, n }) }), host), el("div", { className: "qz tq" }, el("h2", { className: "qt", textContent: q.q }), O ? O.box : ansEl, note, el("div", { className: "teams", style: `--n:${N}` }, ...P)), bar); bar.style.transform = "scaleX(0)"; draw(); await next; clearTimeout(tmr); }
+  teamKey = null; const top = Math.max(...pts), W = C.names.slice(0, N).filter((_, k) => pts[k] === top), one = W.length === 1; if (quit && !pts.some(Boolean)) return attract();
+  const z = one ? Engine.prize(C.tiers.teams, "teams", top, S.claimed) : null, rec = { t: Date.now(), mode: "teams", nick: W.join(" + "), score: top, raw: C.names.slice(0, N).map((x, k) => `${x} ${pts[k]}`).join(", "), tier: z ? z.id : "", prize: z ? z.name : "", code: z ? code() : "", lead: {}, done: false, hide: !one }; if (z) S.claimed[z.id] = (S.claimed[z.id] || 0) + 1; S.log.push(rec); save();
+  view = "result"; resultAt = performance.now(); const R = $("#result"), bd = el("div", { className: "board" }, el("h2", {}, el("span", { textContent: tm("name3") }), el("span", { textContent: tm("unit") })), el("ol", {}, ...C.names.slice(0, N).map((x, k) => [x, pts[k]]).sort((a, b) => b[1] - a[1]).map(([x, v], k) => el("li", { className: v === top ? "me" : "" }, el("i", { textContent: k + 1, style: "font-style:normal" }), el("span", { textContent: x }), el("b", { textContent: v })))));
+  R.replaceChildren(el("div", { className: "duo" }, el("div", { className: "copy" }, el("h2", { className: "score nm2", style: `--l:${Math.max(4, ...(one ? W[0] : t("tie")).split(/[\s-]+/).map(x => [...x].reduce((a, c) => a + (c > "\u2e7f" ? 1.7 : 1), 0)))}`, textContent: one ? t("win", { t: W[0] }) : t("tie") }), z ? el("p", { className: "win" }, t("won"), el("strong", { textContent: z.name }), t("code", { c: rec.code })) : el("p", { textContent: t("none") }), el("button", { className: "go", type: "button", textContent: t("again"), on: { click: attract } })), bd)); R.hidden = false; F.hidden = true; fanfare(); confetti(); idleTimer = setTimeout(attract, Math.max(30, C.idle) * 1000);
+}function result(r) {
+  view = "result"; resultAt = performance.now(); const R = $("#result"), C = S.cfg, k = Engine.rank(S.log, r, C.today, Date.now()), clock = r.mode === "solo", box = el("div", { className: "copy" }), bd = el("div", { className: "board" });
+  box.append(el("p", { textContent: k === 1 ? t("first") : t(C.today ? "rank" : "rankAll", { r: k }) }), el("h2", { className: "score" + (clock ? " t" : ""), textContent: "" + Engine.show(r.mode, r.score) }), el("p", { textContent: clock ? `${tm("unit")}. ${t("you", { n: r.raw })}` : tm("unit") }));
+  if (r.prize) box.append(el("p", { className: "win" }, t("won"), el("strong", { textContent: r.prize }), t("code", { c: r.code }))); else box.append(el("p", { textContent: t("none") }));
+  box.append(el("button", { className: "go", type: "button", textContent: t("again"), on: { click: attract } })); drawBoard(bd, r); R.replaceChildren(el("div", { className: "duo" }, box, bd)); R.hidden = false; $("#field").hidden = true;
+  if (r.prize || k === 1) { fanfare(); confetti(); } idleTimer = setTimeout(attract, C.idle * 1000);
+}
+
+/* ---------- name and contact form ---------- */
+const norm = v => String(v || "").trim().toLowerCase(), digits = v => String(v || "").replace(/\D/g, "");
+function askWho() { return new Promise(done => {
+  const L = $("#lead"), C = S.cfg, f = [...(C.nick ? ["nick"] : []), ...(C.lead.on ? C.lead.fields : [])], legal = C.lead.on && C.lead.consent, inp = {}, err = el("p", { className: "err", role: "alert" }), ck = el("input", { type: "checkbox", id: "lk" }); let tmr;
+  const end = v => { clearTimeout(tmr); L.hidden = true; L.replaceChildren(); done(v); }, arm = () => { clearTimeout(tmr); tmr = setTimeout(() => end(null), 90000); };
+  const form = el("form", { noValidate: true, autocomplete: "off", on: { input: arm, submit: e => { e.preventDefault(); const v = {}; for (const k of f) { v[k] = inp[k].value.trim(); if (!v[k]) { err.textContent = t("need"); inp[k].focus(); return; } }
+    if (v.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email)) { err.textContent = t("badEmail"); inp.email.focus(); return; }
+    if (legal && !ck.checked) { err.textContent = t("needConsent"); return; }
+    if (C.lead.on && C.lead.once && S.log.some(r => (v.email && norm(r.lead.email) === norm(v.email)) || (v.phone && digits(v.phone) && digits(r.lead.phone) === digits(v.phone)))) { err.textContent = t("played"); return; }
+    if (legal) v.consent = C.lead.consent; end(v); } } }, el("h2", { textContent: t("tell") }));
+  for (const k of f) form.append(el("label", {}, t(k), inp[k] = el("input", { name: "f_" + k, autocomplete: "off", type: k === "email" ? "email" : k === "phone" ? "tel" : "text", maxLength: k === "nick" ? 14 : 120 })));
+  if (legal) form.append(el("label", { className: "ck" }, ck, C.lead.consent));
+  form.append(err, el("div", { className: "row" }, el("button", { className: "go", textContent: t("cont") }), el("button", { className: "go alt", type: "button", textContent: t("back"), on: { click: () => end(null) } })));
+  L.replaceChildren(form); L.hidden = false; arm(); inp[f[0]].focus(); }); }
+
+/* ---------- confetti ---------- */
+let fxId; function stopFx() { cancelAnimationFrame(fxId); const c = $("#fx"); c.getContext("2d").clearRect(0, 0, c.width, c.height); }
+function confetti() { if (REDUCED) return; const c = $("#fx"), x = c.getContext("2d"); c.width = innerWidth; c.height = innerHeight; const col = S.cfg.colors.slice(1), u = Math.min(c.width, c.height) / 40;
+  const P = Array.from({ length: 80 }, () => ({ x: Math.random() * c.width, y: -Math.random() * c.height * .5, vx: (Math.random() - .5) * u * .2, vy: (.3 + Math.random() * .4) * u, r: Math.random() * 6, vr: (Math.random() - .5) * .25, s: u * (.5 + Math.random() * .7), k: col[Math.floor(Math.random() * 3)] })), t0 = performance.now();
+  const f = now => { x.clearRect(0, 0, c.width, c.height); for (const p of P) { p.x += p.vx; p.y += p.vy; p.r += p.vr; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.k; x.fillRect(-p.s / 2, -p.s / 5, p.s, p.s / 2.5); x.restore(); } if (now - t0 < 4500) fxId = requestAnimationFrame(f); else stopFx(); }; fxId = requestAnimationFrame(f); }
+
+/* ---------- staff panel ---------- */
+let tab = 0; const mark = (ok, m, s) => { m.className = ok ? "ok" : "warn"; m.textContent = s; };
+const file = (name, data, type) => {  };
+const readImg = (f, cb) => { if (!f || !/^image\//.test(f.type)) return; const r = new FileReader(); r.onload = () => { if (f.type === "image/svg+xml") return cb(r.result); const im = new Image(); im.onload = () => { const k = Math.min(1, 900 / Math.max(im.width, im.height)), c = el("canvas"); c.width = im.width * k; c.height = im.height * k; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); cb(c.toDataURL("image/png")); }; im.src = r.result; }; r.readAsDataURL(f); };
+function ask() { if (view === "play" || view === "form" || SECOND || !$("#staff").hidden) return; clearTimeout(idleTimer); if (!S.cfg.pin) return staff(); view = "pin"; const B = $("#pinbox"), msg = el("p"), i = el("input", { type: "password", inputMode: "numeric", autocomplete: "off", maxLength: 8, "aria-label": t("pin") });
+  B.replaceChildren(el("form", { on: { submit: e => { e.preventDefault(); if (i.value === S.cfg.pin) { B.hidden = true; staff(); } else { msg.textContent = t("badPin"); i.value = ""; } } } }, el("strong", { textContent: t("pin") }), i, msg, el("button", { className: "bt", textContent: t("open") }), el("button", { className: "bt", type: "button", textContent: t("close"), on: { click: () => { B.hidden = true; attract(); } } }))); B.hidden = false; i.focus(); }
+function staff() { $("#result").hidden = true; stopFx(); view = "staff"; const A = $("#staff"); A.hidden = false;
+  const bar = el("div", { className: "sbar", role: "tablist" }, el("b", { textContent: t("staff") }), ...t("tabs").map((n, i) => el("button", { type: "button", role: "tab", "aria-selected": String(i === tab), textContent: n, on: { click: () => { tab = i; staff(); A.scrollTop = 0; } } })), el("button", { type: "button", className: "end", textContent: t("close"), on: { click: () => { A.hidden = true; attract(); } } }));
+  const w = el("div", { className: "swrap" }); A.replaceChildren(bar, w); if (saveFailed) w.append(el("p", { className: "warn", textContent: t("full") })); [tGame, tPrizes, tLook, tSign, tResults, tDevice][tab](w); }
+const sec = (h, p, ...c) => el("section", {}, el("div", {}, el("h2", { textContent: h }), p ? el("p", { textContent: p }) : null), ...c), fl = (...c) => el("div", { className: "fl" }, ...c), bts = (...c) => el("div", { className: "bts" }, ...c);
+const lab = (txt, c) => el("label", {}, txt, c), tg = (txt, v, cb) => el("label", { className: "tg" }, el("input", { type: "checkbox", checked: v, on: { change: e => { cb(e.target.checked); save(); } } }), txt);
+const bt = (txt, cb, cls = "", p = {}) => el("button", { type: "button", className: "bt " + cls, textContent: txt, on: { click: cb }, ...p });
+const txt = (v, cb, p = {}) => el("input", { type: "text", value: v, ...p, on: { input: e => { cb(e.target.value); save(); } } });
+const num = (k, a, b, step = 1) => el("input", { type: "number", id: "n_" + k, min: a, max: b, step, value: S.cfg[k], on: { change: e => { const v = e.target.value === "" ? NaN : +e.target.value; S.cfg[k] = Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : DEF()[k]; e.target.value = S.cfg[k]; save(); } } });
+const pick = (o, v, cb, id) => el("select", { id, on: { change: e => { cb(e.target.value); save(); } } }, ...o.map(([k, n]) => el("option", { value: k, textContent: n, selected: String(k) === String(v) })));
+const table = (heads, rows) => el("div", { className: "tw" }, el("table", {}, el("thead", {}, el("tr", {}, ...heads.map(h => el("th", { textContent: h })))), el("tbody", {}, ...rows.map(r => el("tr", {}, ...r.map(c => c instanceof Node ? el("td", {}, c) : el("td", { textContent: c })))))));
+function tGame(w) { const C = S.cfg, m = C.mode, info = el("p"), upd = () => { const B = bank(false), ch = B.list.filter(x => x.w.length).length; info.className = B.bad.length ? "warn" : ""; info.textContent = B.bad.length ? t("qBad", { i: B.bad[0] }) : !C.own.trim() ? t("qD", { n: ch }) : t("qN", { n: ch, m: B.list.length - ch }) + ((m === "solo" ? ch : B.list.length) < C.nq ? " " + t("few", { n: m === "solo" ? ch : B.list.length }) : ""); };
+  const area = el("textarea", { id: "own", rows: 10, value: C.own, placeholder: t("qPh"), spellcheck: false, "aria-label": t("qT"), on: { input: e => { C.own = e.target.value; save(); upd(); } } }), f = el("input", { type: "file", id: "csv", accept: ".csv,.tsv,.txt", hidden: true, on: { change: async e => { const x = e.target.files[0]; e.target.value = ""; if (!x) return; C.own = rowsOf(await x.text()).map(r => r.slice(0, 5).map(v => v.replace(/[\t\r\n|]+/g, " ").trim()).join("\t")).join("\n"); save(); staff(); } } }); upd();
+  w.append(sec(t("gmT"), t("gmP"), fl(lab(t("fGame"), pick(MODES.map(k => [k, tm("name3", k)]), m, v => { C.mode = v; save(); staff(); }, "mode")), lab(t("nq"), num("nq", 1, 50)), ...(m === "solo" ? [lab(t("qsec"), num("qsec", 3, 120))] : [lab(t("asec"), num("asec", 3, 120)), lab(t("minus"), num("minus", 0, 1000)), lab(t("nt"), pick([[2, 2], [3, 3], [4, 4]], C.nt, v => { C.nt = +v; save(); staff(); }))])),
+    tg(t("rnd"), C.rnd, v => C.rnd = v), m === "teams" ? tg(t("opts"), C.opts, v => C.opts = v) : null, fl(lab(t("scope"), pick([[1, t("sToday")], [0, t("sAll")]], +C.today, v => C.today = v === "1")), lab(t("idle"), num("idle", 3, 600))), el("p", { textContent: t("btn") }), m === "teams" ? el("p", { textContent: t("hostk") }) : null),
+    ...(m === "teams" ? [sec(t("tmT"), t("tmP"), table([t("tName"), t("tKey"), ""], C.names.slice(0, C.nt).map((x, i) => { const k = el("strong", { textContent: keyName(C.keys[i]) }); return [txt(x, v => C.names[i] = v, { maxLength: 24, "aria-label": t("tName") }), k, bt(t("setk"), e => { const b = e.target; b.textContent = t("press"); b.blur(); capture = key => { capture = null; if (key !== "Escape") C.keys[i] = key; save(); staff(); }; })]; })))] : []),
+    sec(t("qT"), t("qP"), area, info, bts(bt(t("qImp"), () => f.click(), "p"), !C.own.trim() ? bt(t("qLoad"), () => { C.own = T[C.lang].bank.replaceAll("|", " | "); save(); staff(); }) : null, f))); }
+/* Reads a CSV file, including quoted cells. */
+function rowsOf(s) { s = s.replace(/^\ufeff/, ""); const h = s.split(/\r?\n/)[0], sepc = ["\t", ";", ","].sort((a, b) => h.split(b).length - h.split(a).length)[0], R = []; let r = [], c = "", q = false; for (let i = 0; i < s.length; i++) { const x = s[i]; if (q) { if (x === '"') { if (s[i + 1] === '"') { c += '"'; i++; } else q = false; } else c += x; } else if (x === '"' && !c) q = true; else if (x === sepc) { r.push(c); c = ""; } else if (x === "\n" || x === "\r") { if (x === "\r" && s[i + 1] === "\n") i++; r.push(c); R.push(r); r = []; c = ""; } else c += x; } if (c || r.length) { r.push(c); R.push(r); } return R.filter(r => r.some(v => v.trim()) && !/^questions?$/i.test(r[0].trim())); }function tPrizes(w) { const m = S.cfg.mode, Z = tiers(), plays = S.log.filter(r => r.mode === m), low = Engine.LOW[m];
+  w.append(sec(t("pzT", { g: tm("name3") }), t(low ? "pzLo" : "pzHi"), table([t("cName"), t("cG"), t("cS"), t("cGiven"), t("cR"), ""], Z.map(z => { const rc = el("span"), upd = () => rc.textContent = `${plays.filter(r => Engine.reached(m, r.score, z.goal)).length} / ${plays.length}`; upd();
+    return [txt(z.name, v => z.name = v, { maxLength: 60, "aria-label": t("cName") }), el("input", { type: "number", min: 0, value: z.goal, "aria-label": t("cG"), on: { input: e => { z.goal = Math.max(0, +e.target.value || 0); save(); upd(); } } }), el("input", { type: "number", min: 0, value: z.stock ?? "", placeholder: "∞", "aria-label": t("cS"), on: { input: e => { z.stock = e.target.value === "" ? null : Math.max(0, Math.round(+e.target.value) || 0); save(); } } }), S.claimed[z.id] || 0, rc, bt(t("del"), () => { S.cfg.tiers[m] = Z.filter(x => x !== z); save(); staff(); })]; })),
+    bts(bt(t("add"), () => { Z.push({ id: uid(), name: t("cName"), goal: low ? 500 : 10, stock: null }); save(); staff(); }, "p", { disabled: Z.length >= 12 })), el("p", { textContent: t("tune") }))); }
+function tLook(w) { const C = S.cfg;
+  w.append(sec(t("lkT"), null, fl(lab(t("fTitle"), txt(C.title, v => C.title = v, { maxLength: 80, placeholder: tm("title") })), lab(t("fSub"), txt(C.subtitle, v => C.subtitle = v, { maxLength: 160 })), lab(t("fLang"), pick([["en", "English"], ["zh", "繁體中文"]], C.lang, v => { C.lang = v; save(); staff(); }, "lang")), lab(t("fLogo"), el("input", { type: "file", accept: "image/*", on: { change: e => readImg(e.target.files[0], d => { C.logo = d; save(); staff(); }) } }))), C.logo ? bts(bt(t("rm"), () => { C.logo = ""; save(); staff(); })) : null, tg(t("sound"), C.sound, v => C.sound = v)),
+    sec(t("lkC"), null, bts(...Object.entries(PRESETS).map(([n, c]) => bt(n, () => { C.colors = c.slice(); save(); paint(); staff(); }))), fl(...["cBg", "cInk", "cA", "cB"].map((k, i) => lab(t(k), el("input", { type: "color", value: C.colors[i], on: { input: e => { C.colors[i] = e.target.value; save(); paint(); } } })))))); }
+function tSign(w) { const L = S.cfg.lead;
+  w.append(sec(t("suT"), t("askNickP"), tg(t("askNick"), S.cfg.nick, v => S.cfg.nick = v)), sec(t("suOn"), t("suP"), tg(t("suOn"), L.on, v => L.on = v), bts(el("strong", { textContent: t("fields") }), ...FIELDS.map(k => tg(t(k), L.fields.includes(k), v => { L.fields = FIELDS.filter(x => x === k ? v : L.fields.includes(x)); }))), tg(t("once"), L.once, v => L.once = v), el("label", { className: "one" }, t("consent"), el("textarea", { rows: 3, value: L.consent, maxLength: 1000, on: { input: e => { L.consent = e.target.value; save(); } } })))); }
+function tResults(w) { const G = S.log, st = (n, l) => el("div", {}, el("strong", { textContent: n }), el("span", { textContent: l })), who = r => [r.lead.name, r.lead.company, r.lead.email, r.lead.phone].filter(Boolean).join(", "), msg = el("p"), when = r => new Date(r.t).toLocaleString("sv-SE"), box = (r, k, inv, l) => el("input", { type: "checkbox", checked: inv ? !r[k] : r[k], "aria-label": l, on: { change: e => { r[k] = inv ? !e.target.checked : e.target.checked; save(); } } }); let armed = false;
+  const out = () => { if (DEMO) return mark(0, msg, t("demoNo"));  };
+  w.append(sec(t("reT"), null, el("div", { className: "stats" }, st(G.length, t("plays")), st(G.filter(r => r.prize).length, t("prizes")), st(G.filter(r => r.done).length, t("given"))), bts(bt(t("exp"), out, "p", { id: "export" })), msg),
+    sec(t("log"), null, G.length ? table([t("when"), t("nick"), t("score"), t("cName"), "Code", t("who"), t("red"), t("onb")], G.slice(-100).reverse().map(r => [when(r).slice(5, 16), r.nick, `${tm("name3", r.mode)}: ${Engine.show(r.mode, r.score)}`, r.prize || "–", r.code || "–", who(r), r.prize ? box(r, "done", false, t("red")) : "", box(r, "hide", true, t("onb"))])) : el("p", { textContent: t("empty") })),
+    sec(t("clr"), t("clrP"), bts(bt(t("clr"), e => { const b = e.target; if (!armed) { armed = true; b.classList.add("sure"); b.textContent = t("sure"); setTimeout(() => { if (b.isConnected) { armed = false; b.classList.remove("sure"); b.textContent = t("clr"); } }, 5000); return; } S.log = []; S.claimed = {}; save(); staff(); }, "d", { id: "wipe" })))); }
+function tDevice(w) { const msg = el("p"), f = el("input", { type: "file", id: "setup", accept: ".json,application/json", hidden: true, on: { change: e => { if (DEMO) return;  } } });
+  w.append(sec(t("dvT"), t("dvP"), bts(bt(t("save"), () => DEMO ? mark(0, msg, t("demoNo")) : file("booth-quiz-setup.json", JSON.stringify({ ...S.cfg, pin: "" }, null, 1), "application/json"), "p"), bt(t("load"), () => DEMO ? mark(0, msg, t("demoNo")) : f.click()), f), msg),
+    sec(t("scT"), t("scP"), bts(bt(t("scB"), () => DEMO ? mark(0, msg, t("demoNo")) : window.open(location.href.split("#")[0] + "#board", "quizboard", "popup,width=1100,height=700"), "p"))),
+    sec(t("pinT"), t("pinP"), fl(lab(t("newPin"), el("input", { type: "text", inputMode: "numeric", maxLength: 8, value: S.cfg.pin, on: { change: e => { const v = e.target.value.trim(); if (v === "" || /^\d{4,8}$/.test(v)) { S.cfg.pin = v; save(); } else e.target.value = S.cfg.pin; } } })))),
+    sec(t("fs"), null, bts(bt(t("fs"), () => { const d = document.documentElement, q = d.requestFullscreen || d.webkitRequestFullscreen; if (q) Promise.resolve(q.call(d)).catch(() => {}); }, "p")))); }
+
+
+/* ---------- wiring ---------- */
+const stamp = e => e.timeStamp > 0 && e.timeStamp <= performance.now() + 5 ? e.timeStamp : performance.now();
+$("#go").onclick = begin;
+$("#field").addEventListener("pointerdown", e => { if (tap) { e.preventDefault(); tap(stamp(e)); } });
+addEventListener("keydown", e => {
+  if (e.ctrlKey && e.shiftKey && e.code === "KeyS") { e.preventDefault(); return ask(); }
+  if (view === "play" && teamKey) return teamKey(e);
+  if (capture && !$("#staff").hidden) { e.preventDefault(); return capture(e.key); }
+  if (SECOND || (e.code !== "Space" && e.key !== "Enter") || !["attract", "play", "result"].includes(view)) return;
+  if (document.activeElement === $("#corner")) return;
+  e.preventDefault(); if (e.repeat) return; if (view === "play") { if (tap) tap(stamp(e)); } else if (view === "attract") begin(); else if (performance.now() - resultAt > 1200) attract();
+});
+let hold; const K = $("#corner"); K.onpointerdown = () => { hold = setTimeout(ask, 1500); }; ["pointerup", "pointerleave", "pointercancel"].forEach(e => K.addEventListener(e, () => clearTimeout(hold))); K.onkeydown = e => { if (e.key === "Enter") ask(); };
+addEventListener("contextmenu", e => { if ($("#staff").hidden) e.preventDefault(); });
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (view === "attract") attract(); }, 200); });
+const wake = async () => { try { if ("wakeLock" in navigator && document.visibilityState === "visible") await navigator.wakeLock.request("screen"); } catch (e) {} }; document.addEventListener("visibilitychange", wake); addEventListener("pointerdown", wake, { once: true });
+
+attract();
+})();
+
+</script>
+</body>
+</html>
