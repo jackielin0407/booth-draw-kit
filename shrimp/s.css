@@ -4,7 +4,7 @@
 button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}:focus-visible{outline:4px solid #efb62c;outline-offset:3px}[hidden]{display:none!important}
 b,h1,.k{font-family:var(--k),"PingFang TC","Microsoft JhengHei",sans-serif;font-weight:900}
 /* 壓克力招牌：白底、紅藍貼字 */
-#sg{position:absolute;left:64px;top:44px;width:300px;height:330px;background:#fdfdf6;border:5px solid #1f1b3d;box-shadow:inset 0 0 0 5px #c9d0c6,7px 9px 0 rgba(31,27,61,.32);transform-origin:50% -40px;animation:sw 7s ease-in-out infinite;padding:16px 20px 0}
+#sg{will-change:transform;position:absolute;left:64px;top:44px;width:300px;height:330px;background:#fdfdf6;border:5px solid #1f1b3d;box-shadow:inset 0 0 0 5px #c9d0c6,7px 9px 0 rgba(31,27,61,.32);transform-origin:50% -40px;animation:sw 7s ease-in-out infinite;padding:16px 20px 0}
 #sg:before,#sg:after{content:"";position:absolute;top:-60px;height:58px;width:6px;background:repeating-linear-gradient(#1f1b3d 0 7px,#8fa6a4 7px 11px)}#sg:before{left:46px}#sg:after{right:46px}
 @keyframes sw{0%,100%{transform:rotate(-.5deg)}50%{transform:rotate(.5deg)}}
 #sg h1{margin:0;font-size:78px;line-height:.98;letter-spacing:.06em;color:#d8321f;filter:url(#rough);text-shadow:3px 3px 0 #f3c94b}html[lang=en] #sg h1{font-size:57px;letter-spacing:0;line-height:1.24}
@@ -29,7 +29,7 @@ b,h1,.k{font-family:var(--k),"PingFang TC","Microsoft JhengHei",sans-serif;font-
 #th{position:absolute;left:64px;top:560px;width:330px;color:#fdfdf6}#th b{display:block;font-size:52px;line-height:1.1;text-shadow:3px 3px 0 #1f1b3d}#ts{font-size:23px;margin-top:6px;display:block}
 #mine{position:absolute;right:76px;top:640px;width:auto;padding:12px 26px 13px;font-size:25px}#end{position:absolute;right:76px;top:520px;width:330px;display:none;color:#fdfdf6}[data-end="1"] #end{display:block}#ate{font-size:27px;margin:0}#end .ln{color:#fdfdf6;font-size:21px}#end .ln:hover{color:#f3c94b}
 #fade{position:fixed;inset:0;background:#142a33;opacity:0;pointer-events:none;transition:opacity .35s}#fade.on{opacity:1;transition:none}
-#ai{position:absolute;right:66px;top:798px;font-size:12.5px;color:#cfe6d6;opacity:.85;pointer-events:none}
+#ai{position:absolute;right:290px;top:792px;font-size:14px;color:#eaf5ec;opacity:1;pointer-events:none}
 @media(prefers-reduced-motion:reduce){#sg{animation:none}}
 
 /* 估價單：台灣文具行那種黃底紅格 */
