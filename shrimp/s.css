@@ -40,3 +40,5 @@ b,h1,.k{font-family:var(--k),"PingFang TC","Microsoft JhengHei",sans-serif;font-
 html[lang=en] #rent button{font-size:21px;padding-top:4px}html[lang=en] #sg p{font-size:15px;line-height:1.25;margin:2px 0 6px}html[lang=en] #sg #tw{font-size:18px}html[lang=en] #sg h1{font-size:60px;line-height:1.05}html[lang=en] #tm{font-size:50px;line-height:1.25}html[lang=en] .big{font-size:27px}html[lang=en] #th b{font-size:42px}
 #turn{position:fixed;inset:0;background:#142a33;color:#f4ecd6;display:none;align-items:center;justify-content:center;text-align:center;font-size:24px;padding:30px;z-index:9}@media(max-aspect-ratio:1/1) and (max-width:760px){#turn{display:flex}}
 :lang(en) #slip table{table-layout:fixed;width:100%}:lang(en) #slip td{font-size:13.5px;padding-left:5px;padding-right:2px;white-space:nowrap}:lang(en) #slip td:nth-child(1){width:35%}:lang(en) #slip td:nth-child(2){width:26%}
+
+#th,#mine{transition:opacity .25s}[data-gift] #th,[data-gift] #mine{opacity:0;pointer-events:none}
