@@ -42,3 +42,6 @@ html[lang=en] #rent button{font-size:21px;padding-top:4px}html[lang=en] #sg p{fo
 :lang(en) #slip table{table-layout:fixed;width:100%}:lang(en) #slip td{font-size:13.5px;padding-left:5px;padding-right:2px;white-space:nowrap}:lang(en) #slip td:nth-child(1){width:35%}:lang(en) #slip td:nth-child(2){width:26%}
 
 #th,#mine{transition:opacity .25s}[data-gift] #th,[data-gift] #mine{opacity:0;pointer-events:none}
+
+#tags .tg[hidden],#tr[hidden]{display:none}#tr{position:absolute;right:66px;top:704px}
+#tb{position:absolute;left:478px;top:180px;width:500px;box-sizing:border-box;background:#fdfdf6;border:5px solid #1f1b3d;box-shadow:7px 9px 0 rgba(31,27,61,.32);padding:22px 30px 24px;color:#234a8a;z-index:5}#tb[hidden]{display:none}#tb h2{margin:0 0 8px;font:900 30px/1.2 var(--k),"PingFang TC",sans-serif;color:#d8321f}#tb pre{margin:0;font:inherit;font-size:22px;line-height:1.5;white-space:pre-wrap}#tb p{margin:12px 0 16px;font-size:18px;line-height:1.45;color:#1f1b3d}#tb .ln{margin-left:0;margin-top:8px}
