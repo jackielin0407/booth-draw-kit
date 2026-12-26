@@ -39,4 +39,4 @@ header>span{display:flex;gap:9px}#mu{font-size:14px;color:#17362F;background:#F4
 @media(prefers-reduced-motion:reduce){.on #pc.in{animation:none}.big,.alt{transition:none}}
 
 #pw.np #pc{display:none}@media(min-width:900px){#pw.np #tg{margin:0}}
-@media(max-width:480px){#mu{font-size:0!important;gap:0;padding:6px 8px!important}#mu i{width:24px!important;height:24px!important;margin:0!important}}
+@media(max-width:480px){#mu{font-size:0!important;gap:0;padding:6px 8px!important}#mu i{width:24px!important;height:24px!important;margin:0!important}}input[type=date]{display:inline-flex;align-items:center}
