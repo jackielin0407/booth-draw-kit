@@ -1,1 +1,1 @@
-import{g as o}from"./chunk-AVIRKJZN.js";export{o as book};
+import{g as o}from"./chunk-IREFXB45.js";export{o as book};
