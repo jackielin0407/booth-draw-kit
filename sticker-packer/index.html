@@ -17,6 +17,7 @@ button,select,input,textarea{font:inherit;color:inherit}button,.b{min-height:44p
 .sell{background:var(--k);color:#fff;padding-block:44px}.sell .p{margin-top:8px}.sell ul{margin:8px 0 14px;padding-left:1.2em}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px}.tips{padding-block:40px}
 </style></head><body>
 <header><div class="w"><h1>貼圖打包機</h1><p>把 AI 畫好的圖丟進來，自動去背、切開、加字、縮放，下載就是可以上傳的 ZIP。圖片只在你的瀏覽器處理，不會上傳。</p>
+<p style="font-size:16px;margin-top:8px">免費版一組 8 張，沒有浮水印。 <a href="https://jackielin7.gumroad.com/l/sticker-packer" style="color:inherit;font-weight:800;white-space:nowrap;text-underline-offset:4px">完整版 US$9</a></p>
 <label id="drop">選圖片，或拖進來<small>一張圖放 1 個或多個姿勢都可以，純綠、純藍或純白背景效果最好</small><input type="file" id="file" accept="image/*" multiple hidden></label>
 <div class="bar"><label for="cut">一張圖裡有幾個<select id="cut"><option value="1x1">1 個</option><option value="2x2" selected>4 個（2×2）</option><option value="2x3">6 個（橫 2 直 3）</option><option value="3x2">6 個（橫 3 直 2）</option><option value="4x2">8 個（橫 4 直 2）</option><option value="3x3">9 個（3×3）</option><option value="4x4">16 個（4×4）</option></select></label>
 <label for="tol">去背強度<input type="range" id="tol" min="10" max="100" value="50"></label>
