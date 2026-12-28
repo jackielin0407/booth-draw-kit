@@ -1,0 +1,1 @@
+{"name":"Counterproof","short_name":"Counterproof","start_url":"vi.html","scope":"./","display":"standalone","background_color":"#c5c6c9","theme_color":"#1b4694","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png"}],"file_handlers":[{"action":"vi.html","accept":{"application/vnd.openxmlformats-officedocument.presentationml.presentation":[".pptx"]}}]}
