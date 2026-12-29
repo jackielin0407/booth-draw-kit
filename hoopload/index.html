@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hoopload: turn embroidery stitch files into a shop-ready listing</title>
+<meta name="robots" content="noindex"><meta name="description" content="Drop in PES, DST, JEF or other stitch files. Get seven machine formats sorted by size, a thread sheet PDF, listing pictures drawn from your stitches, and a zip that fits Etsy's file limits. Runs in your browser.">
+<link rel="icon" href="a/fav.png"><link rel="apple-touch-icon" href="a/icon.png">
+<meta property="og:title" content="Hoopload"><meta property="og:description" content="Drop in your stitch files. Get the whole listing."><meta property="og:image" content="https://jackielin0407.github.io/booth-draw-kit/hoopload/a/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="a/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css?v=971257dc"></head>
+<body>
+<main id="mat">
+ <canvas id="grid" aria-hidden="true"></canvas>
+ <header><a class="mark" href="./"><img src="a/mark.webp" width="262" height="80" alt="Hoopload"></a>
+  <nav><a href="#price">US$29, once</a><button class="lnk" id="keyb">I have a key</button></nav></header>
+ <section id="desk">
+  <div id="left">
+   <div id="intro"><h1>Drop in your stitch files. Get the whole listing.</h1>
+    <p>Seven machine formats, a thread sheet, listing pictures and a zip sorted by size. Made on your own computer, nothing is uploaded.</p></div>
+   <div id="mine" hidden><h2 id="mineh"></h2><ol id="dl"></ol></div>
+   <div class="row"><button class="lab rose" id="pick">Choose stitch files</button><button class="lab" id="pickd">Choose a folder</button></div>
+   <p class="sm" id="hint"><span class="dsk">Or drop them anywhere on the mat. </span>Reads .pes .dst .jef .exp .vp3 .hus .vip .xxx .pec .sew .shv .pcs .zhs</p>
+   <p class="sm warn" id="msg" role="status" hidden></p>
+   <input type="file" id="fi" multiple hidden accept=".pes,.dst,.jef,.exp,.vp3,.hus,.vip,.xxx,.pec,.sew,.shv,.pcs,.zhs,.zip"><input type="file" id="fd" webkitdirectory multiple hidden>
+  </div>
+  <div id="stage">
+   <div id="hoopv" class="view"><div id="hoopw"><canvas id="hoop" width="1200" height="1293" role="img" aria-label="Your design drawn stitch by stitch in a wooden hoop"></canvas><canvas id="marks" aria-hidden="true"></canvas></div>
+    <div id="under"><div id="sizes" role="group" aria-label="Sizes"></div><button class="tag" id="sew">Watch it sew</button></div>
+    <div id="spools" role="group" aria-label="Thread colours in sewing order"></div></div>
+   <div id="photosv" class="view" hidden></div>
+   <div id="sheetv" class="view" hidden></div>
+   <div id="filesv" class="view" hidden></div>
+   <div id="textv" class="view" hidden></div>
+   <div id="boxv" class="view" hidden></div>
+  </div>
+  <aside id="slip"><div class="paper"><div class="top"><b>Packing slip</b><span id="sno"></span></div>
+    <label class="f"><span>Design name</span><input id="dn" maxlength="60"></label>
+    <label class="f"><span>Your shop</span><input id="sn" maxlength="40" placeholder="Shown on the thread sheet"></label>
+    <ul id="lines"></ul></div>
+    <button class="lab rose big" id="pack">Pack this sample free</button><p class="sm" id="packn">See everything a buyer would get.</p></aside>
+ </section>
+ <dialog id="spd"></dialog><dialog id="kd"></dialog>
+</main>
+<div id="info">
+ <section class="s1"><h2>Seven pictures from one stitch file</h2><p>Every stitch in the file is drawn: its direction, its length, the twist of the thread and how the light runs along it. Change the cloth or a thread and all seven follow.</p><div id="wall"></div>
+  <p class="cap">The cloth scenes are generated images and the stitches are drawn from the file. They are not photographs of a sewn sample. The read-me says so too. Add a real photo once you have sewn it.</p></section>
+ <section class="s2"><div><h2>A thread sheet buyers can follow</h2><p>.dst and .exp files carry no colours, so buyers open them and see the wrong ones. The sheet shows the design at real size, the order to sew, and thread numbers for the brands you pick from 24 charts.</p><p>Thread numbers are matched by screen colour. Check them against real thread before you sell.</p></div><div id="demoSheet"></div></section>
+ <section class="s3"><h2>It reads your files before your buyers do</h2><div id="chk"></div></section>
+ <section class="s4"><h2>What is in the box</h2><div class="ba"><div><h3>What you drop in</h3><p class="mono" id="before"></p></div><div><h3>What you get back</h3><p class="mono" id="after"></p></div></div></section>
+ <section class="s5" id="price"><div class="tick"><h2>US$29, once</h2><p>As many designs as you like, on your own computers. New versions included. 14 days to change your mind.</p><a class="lab rose big" id="buy" href="#">Buy Hoopload</a><p class="sm">Free without a key: open your own files, see them sewn, read the checks, save a small picture. Pack the sample in full.</p></div>
+  <div class="qa"><h3>Does it change the size of my design?</h3><p>No. It packs the sizes you digitized. Scaling a stitch file ruins density, so do that in your digitizing software.</p>
+  <h3>Can it tell me a design will sew well?</h3><p>It finds stitches under 0.3 mm, long untrimmed threads, thick layers and spots the needle hits again and again. It cannot replace a test sew.</p>
+  <h3>Have the files been tried on machines?</h3><p>We write every file, read it back and compare stitches, colour changes and size. All seven were also read by a second program. We have not sewn them on a machine ourselves, so sew a test first. An eighth, .vip, is there if you want it and is marked experimental.</p>
+  <h3>Do my designs leave my computer?</h3><p>No. Everything runs in this page. You can go offline after it has loaded.</p>
+  <h3>Which browsers?</h3><p>Current Chrome, Edge, Firefox and Safari on a computer. Phones can look, but packing is meant for a computer.</p></div></section>
+ <footer><img src="a/mark.webp" width="150" height="46" alt="Hoopload" loading="lazy"><p>Made by Tape &amp; Tune. <a href="third-party.txt">Open-source parts</a>. Etsy, Isacord, Madeira, Brother and other names belong to their owners. We are not connected with them.</p></footer>
+</div>
+<script src="app.js?v=971257dc" defer></script></body></html>
