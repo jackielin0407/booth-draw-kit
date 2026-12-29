@@ -170,3 +170,10 @@ https://jackielin0407.github.io/booth-draw-kit/hoopload/pt/
 https://jackielin0407.github.io/booth-draw-kit/counterproof/guide.html
 https://jackielin0407.github.io/booth-draw-kit/counterproof/guide-ar.html
 https://jackielin0407.github.io/booth-draw-kit/counterproof/guide-he.html
+https://jackielin0407.github.io/booth-draw-kit/strayfish/check.html
+https://jackielin0407.github.io/booth-draw-kit/strayfish/check-zh.html
+https://jackielin0407.github.io/booth-draw-kit/strayfish/check-es.html
+https://jackielin0407.github.io/booth-draw-kit/strayfish/check-ja.html
+https://jackielin0407.github.io/booth-draw-kit/strayfish/check-ko.html
+https://jackielin0407.github.io/booth-draw-kit/strayfish/check-th.html
+https://jackielin0407.github.io/booth-draw-kit/strayfish/check-vi.html
