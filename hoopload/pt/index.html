@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hoopload: do arquivo de bordado ao anúncio pronto</title>
+<meta name="robots" content="noindex"><meta name="description" content="Arraste seus arquivos PES, DST, JEF ou outros. Receba sete formatos separados por tamanho, ficha técnica em PDF, imagens para o anúncio desenhadas a partir dos pontos e um zip pronto para a loja. Tudo no seu navegador.">
+<link rel="icon" href="../a/fav.png"><link rel="apple-touch-icon" href="../a/icon.png">
+<meta property="og:title" content="Hoopload"><meta property="og:description" content="Arraste suas matrizes. Receba o anúncio completo."><meta property="og:image" content="https://jackielin0407.github.io/booth-draw-kit/hoopload/a/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../a/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../style.css?v=5b6b10b2"></head>
+<body>
+<main id="mat">
+ <canvas id="grid" aria-hidden="true"></canvas>
+ <header><a class="mark" href="./"><img src="../a/mark.webp" width="262" height="80" alt="Hoopload"></a>
+  <nav><select id="lg" aria-label="Language"><option value="">English</option><option value="pt/">Português</option></select><a href="#price">US$ 29, pagamento único</a><button class="lnk" id="keyb">Tenho uma chave</button></nav></header>
+ <section id="desk">
+  <div id="left">
+   <div id="intro"><h1>Arraste suas matrizes. Receba o anúncio completo.</h1>
+    <p>Sete formatos de máquina, ficha técnica, imagens e um zip separado por tamanho. Feito no seu computador, nenhum arquivo é enviado para a internet.</p></div>
+   <div id="mine" hidden><h2 id="mineh"></h2><ol id="dl"></ol></div>
+   <div class="row"><button class="lab rose" id="pick">Escolher arquivos</button><button class="lab" id="pickd">Escolher uma pasta</button></div>
+   <p class="sm" id="hint"><span class="dsk">Ou arraste e solte em qualquer lugar da base. </span>Lê .pes .dst .jef .exp .vp3 .hus .vip .xxx .pec .sew .shv .pcs .zhs</p>
+   <p class="sm warn" id="msg" role="status" hidden></p>
+   <input type="file" id="fi" multiple hidden accept=".pes,.dst,.jef,.exp,.vp3,.hus,.vip,.xxx,.pec,.sew,.shv,.pcs,.zhs,.zip"><input type="file" id="fd" webkitdirectory multiple hidden>
+  </div>
+  <div id="stage">
+   <div id="hoopv" class="view"><div id="hoopw"><canvas id="hoop" width="1200" height="1293" role="img" aria-label="Sua matriz desenhada ponto a ponto em um bastidor de madeira"></canvas><canvas id="marks" aria-hidden="true"></canvas></div>
+    <div id="under"><div id="sizes" role="group" aria-label="Tamanhos"></div><button class="tag" id="sew">Simular bordado</button></div>
+    <div id="spools" role="group" aria-label="Cores na ordem de bordado"></div></div>
+   <div id="photosv" class="view" hidden></div>
+   <div id="sheetv" class="view" hidden></div>
+   <div id="filesv" class="view" hidden></div>
+   <div id="textv" class="view" hidden></div>
+   <div id="boxv" class="view" hidden></div>
+  </div>
+  <aside id="slip"><div class="paper"><div class="top"><b>Lista do pacote</b><span id="sno"></span></div>
+    <label class="f"><span>Nome da matriz</span><input id="dn" maxlength="60"></label>
+    <label class="f"><span>Sua loja</span><input id="sn" maxlength="40" placeholder="Aparece na ficha"></label>
+    <ul id="lines"></ul></div>
+    <button class="lab rose big" id="pack">Baixar o exemplo grátis</button><p class="sm" id="packn">Veja tudo o que o comprador recebe.</p></aside>
+ </section>
+ <dialog id="spd"></dialog><dialog id="kd"></dialog>
+</main>
+<div id="info">
+ <section class="s1"><h2>Sete imagens de um só arquivo</h2><p>Cada ponto do arquivo é desenhado: a direção, o comprimento, a torção da linha e como a luz reflete nela. Troque o tecido ou uma linha e as sete mudam junto.</p><div id="wall"></div>
+  <p class="cap">Os tecidos são imagens geradas e os pontos são desenhados a partir do arquivo. Não são fotos de uma peça bordada, e o leia-me também avisa. Quando bordar, coloque uma foto de verdade.</p></section>
+ <section class="s2"><div><h2>Uma ficha que o comprador consegue seguir</h2><p>Arquivos .dst e .exp não guardam cores, então o comprador abre e vê as cores trocadas. A ficha mostra a matriz em tamanho real, a ordem de bordado e os números das linhas das marcas que você escolher entre 24 cartelas.</p><p>Os números são combinados por aproximação da cor na tela. Confira com a linha real antes de vender.</p></div><div id="demoSheet"></div></section>
+ <section class="s3"><h2>Identifica os problemas antes do seu comprador</h2><div id="chk"></div></section>
+ <section class="s4"><h2>O que vem na caixa</h2><div class="ba"><div><h3>O que você arrasta</h3><p class="mono" id="before"></p></div><div><h3>O que você recebe</h3><p class="mono" id="after"></p></div></div></section>
+ <section class="s5" id="price"><div class="tick"><h2>US$ 29, pagamento único</h2><p>Quantas matrizes quiser, nos seus computadores. Novas versões incluídas. 14 dias para mudar de ideia.</p><a class="lab rose big" id="buy" href="#">Comprar o Hoopload</a><p class="sm">Grátis, sem chave: abra seus arquivos, simule o bordado, confira a revisão, salve uma imagem pequena. Monte o pacote de exemplo completo.</p></div>
+  <div class="qa"><h3>Ele muda o tamanho da minha matriz?</h3><p>Não. Ele monta o pacote com os tamanhos que você programou. Redimensionar um arquivo de pontos estraga a densidade; faça isso no seu programa de bordado.</p>
+  <h3>Ele garante que a matriz borda bem?</h3><p>Ele acha pontos com menos de 0,3 mm, saltos compridos sem corte, acúmulo de pontos e lugares onde a agulha bate muitas vezes. Não substitui o teste na máquina.</p>
+  <h3>Os arquivos foram testados em máquinas?</h3><p>Gravamos cada arquivo, reabrimos e comparamos pontos, trocas de cor e medidas. Os sete também foram abertos em um segundo programa. Ainda não os bordamos em máquina, então faça um teste antes. Existe um oitavo formato, .vip, marcado como experimental.</p>
+  <h3>Minhas matrizes saem do meu computador?</h3><p>Não. Tudo roda nesta página. Depois de carregar, dá para usar sem internet.</p>
+  <h3>Quais navegadores?</h3><p>Chrome, Edge, Firefox e Safari atualizados, no computador. No celular dá para olhar, mas montar o pacote foi pensado para o computador.</p></div></section>
+ <footer><img src="../a/mark.webp" width="150" height="46" alt="Hoopload" loading="lazy"><p>Feito por Tape &amp; Tune. <a href="../third-party.txt">Componentes de código aberto</a>. Isacord, Madeira, Brother e outros nomes pertencem aos seus respectivos proprietários. Não temos ligação com eles.</p></footer>
+</div>
+<script src="../app.js?v=5b6b10b2" defer></script></body></html>
