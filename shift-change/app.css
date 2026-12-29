@@ -49,3 +49,4 @@ body.pv{display:block;overflow:hidden}.pv header,.pv #sd,.pv #dw,.pv #hm{display
 #hm{grid-template-rows:auto 1fr auto auto}.hb{margin:16px 24px 0;background:#1b1b1b;color:#fff;display:grid;grid-template-columns:1fr auto;gap:10px 34px;align-items:center;padding:16px 22px;box-shadow:0 2px 3px rgba(60,40,0,.5)}.hb[hidden]{display:none}.hb b{font:800 25px/1.15 var(--ff);color:var(--y)}.hb p{font-size:14px;line-height:1.5;margin-top:5px;max-width:64em;color:#e9e6da}.hb .by{display:grid;gap:4px;justify-items:end}.hb .big{margin:0;white-space:nowrap}.hb details{margin:4px 0 0;font-size:14px}.hb #kf{margin-top:8px}.hb #kn{min-height:1.4em}
 @media(max-width:760px){.hb{margin:12px 12px 0;grid-template-columns:1fr;padding:16px}.hb .by{justify-items:start}.hb b{font-size:23px}}
 .hb .big{border-image-source:url(a/b-y.webp);color:var(--k);text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.hb #kn{color:#FF9C9C}.hb #kf button{background:var(--y);color:var(--k)}
