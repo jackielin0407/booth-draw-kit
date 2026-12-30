@@ -184,3 +184,6 @@ https://jackielin0407.github.io/booth-draw-kit/opens-tomorrow/ko.html
 https://jackielin0407.github.io/booth-draw-kit/opens-tomorrow/es.html
 https://jackielin0407.github.io/booth-draw-kit/opens-tomorrow/th.html
 https://jackielin0407.github.io/booth-draw-kit/opens-tomorrow/vi.html
+https://jackielin0407.github.io/booth-draw-kit/side-by-aisle/
+https://jackielin0407.github.io/booth-draw-kit/side-by-aisle/zh.html
+https://jackielin0407.github.io/booth-draw-kit/side-by-aisle/cn.html
