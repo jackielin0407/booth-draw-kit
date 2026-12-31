@@ -201,3 +201,10 @@ https://jackielin0407.github.io/booth-draw-kit/glow-first/ko.html
 https://jackielin0407.github.io/booth-draw-kit/glow-first/es.html
 https://jackielin0407.github.io/booth-draw-kit/glow-first/th.html
 https://jackielin0407.github.io/booth-draw-kit/glow-first/vi.html
+https://jackielin0407.github.io/booth-draw-kit/neon-by-the-line/
+https://jackielin0407.github.io/booth-draw-kit/neon-by-the-line/zh.html
+https://jackielin0407.github.io/booth-draw-kit/neon-by-the-line/ja.html
+https://jackielin0407.github.io/booth-draw-kit/neon-by-the-line/ko.html
+https://jackielin0407.github.io/booth-draw-kit/neon-by-the-line/es.html
+https://jackielin0407.github.io/booth-draw-kit/neon-by-the-line/th.html
+https://jackielin0407.github.io/booth-draw-kit/neon-by-the-line/vi.html
