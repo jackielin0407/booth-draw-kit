@@ -194,3 +194,10 @@ https://jackielin0407.github.io/booth-draw-kit/blank-sign-town/ko.html
 https://jackielin0407.github.io/booth-draw-kit/blank-sign-town/es.html
 https://jackielin0407.github.io/booth-draw-kit/blank-sign-town/th.html
 https://jackielin0407.github.io/booth-draw-kit/blank-sign-town/vi.html
+https://jackielin0407.github.io/booth-draw-kit/glow-first/
+https://jackielin0407.github.io/booth-draw-kit/glow-first/zh.html
+https://jackielin0407.github.io/booth-draw-kit/glow-first/ja.html
+https://jackielin0407.github.io/booth-draw-kit/glow-first/ko.html
+https://jackielin0407.github.io/booth-draw-kit/glow-first/es.html
+https://jackielin0407.github.io/booth-draw-kit/glow-first/th.html
+https://jackielin0407.github.io/booth-draw-kit/glow-first/vi.html
