@@ -52,10 +52,10 @@ void main(){vec2 p=vec2(uv.x,1.-uv.y)*S,q=p/S;vec3 ph=texture(photo,q,-.4).rgb;i
  col*=1.-sh*near*mix(1.,.55,s);
  /* light the sign throws on the wall itself */
  vec3 halo=vec3(0);bool hb=typ>1.5&&typ<2.5;vec4 e0=texture(b0,tx(m0)),e1=texture(b1,tx(m0)),e2=texture(b2,tx(m0)),e3=texture(b3,tx(m0));vec2 edge=min(tx(m0),1.-tx(m0));if(hb){e0.rgb=e0.aaa;e1.rgb=e1.aaa;e2.rgb=e2.aaa;e3.rgb=e3.aaa;}float wd=smoothstep(0.,.10,min(edge.x,edge.y))*near*(1.-sky);
- vec3 hl=(e0.rgb*.95+e1.rgb*.62+e2.rgb*.36+e3.rgb*.20)*wd;
+ /* a diffuse opening h above a wall lights it with 1/(pi h^2 (1+(d/h)^2)^2): these four weights follow that curve to within .005 */vec3 hl=(e0.rgb*.28+e1.rgb*.48+e2.rgb*.19+e3.rgb*.05)*wd;
  float hk=typ<.5?0.:typ<1.5?.06:typ<2.5?.92:.95;
- vec3 HL=hl*ledC*bright*hk*190.;
- if(typ>2.5)HL=hl*bright*hk*170.;
+ vec3 HL=hl*ledC*bright*hk*410.;
+ if(typ>2.5)HL=hl*bright*hk*380.;
  if(panOn<.5)em+=wallA*HL/max(ref,.35)*(1.-fr.a);
  /* panel */
  float a=0.;vec3 cs=col;vec3 pe=vec3(0);
@@ -68,7 +68,7 @@ void main(){vec2 p=vec2(uv.x,1.-uv.y)*S,q=p/S;vec3 ph=texture(photo,q,-.4).rgb;i
   vec3 pf=mix(pc*br,vec3(.52,.54,.54),rim)*ill*A*(1.-ds*mix(1.,.5,s))*mix(1.03,.94,clamp((mf.y-P.y)/(P.w-P.y),0.,1.));
   cs=mix(cs,pf,ff);
   if(typ<.5){float yy=(mf.y-P.y)/(P.w-P.y),tube=.93+.07*cos((yy-.5)*6.2832*1.5);float ed=1.-.16*exp(-max(0.,-max(et.x,et.y))/45.);pe=(opaque>.5?vec3(0):pc*ledC*tube*ed*bright*165.)*(1.-rim)*ff;}
-  else{vec4 hh4=texture(b0,tf)*.95+texture(b1,tf)*.62+texture(b2,tf)*.36+texture(b3,tf)*.20;vec3 hh=hb?hh4.aaa:hh4.rgb;pe=pc*(typ>2.5?hh*170.:hh*ledC*190.)*bright*hk*ff;}
+  else{vec4 hh4=texture(b0,tf)*.28+texture(b1,tf)*.48+texture(b2,tf)*.19+texture(b3,tf)*.05;vec3 hh=hb?hh4.aaa:hh4.rgb;pe=pc*(typ>2.5?hh*380.:hh*ledC*410.)*bright*hk*ff;}
   a=max(a,sd);em=mix(em,vec3(0),sd)+pe;col=cs;}
  /* letters */
  float zf=typ<.5?zp:zt;vec2 mf=at(p,zf);vec4 T=texture(art,tx(mf));float box=step(0.,min(min(tx(mf).x,tx(mf).y),min(1.-tx(mf).x,1.-tx(mf).y)));T*=box;float fa=T.a;vec3 fc=T.rgb/max(T.a,.004);
@@ -91,8 +91,8 @@ void main(){vec2 p=vec2(uv.x,1.-uv.y)*S,q=p/S;vec3 ph=texture(photo,q,-.4).rgb;i
  if(emitOnly>.5){o=vec4(em*(1.-.0*s),1);return;}
  /* light reaching the street */
  vec3 G1=texture(g1,uv).rgb,G2=texture(g2,uv).rgb,G3=texture(g3,uv).rgb,G4=texture(g4,uv).rgb;
- vec3 irr=G2*.16+G3*.62+G4*1.5;float below=0.;if(hasSign>.5){vec2 m0=at(p,0.);below=smoothstep(R.y*.8,R.y*3.2,m0.y);}
- float gw=typ<.5?.20:typ<1.5?.13:typ<2.5?.10:.30;vec3 add=min(ph,vec3(.8))*irr*mix(gw,.95,below)*(1.-sky)*(1.-al)*(1.-.8*dk)*(1.-.6*lit);
+ vec3 irr=G2*.30+G3*1.25+G4*2.9;float below=0.;if(hasSign>.5){vec2 m0=at(p,0.);below=smoothstep(R.y*.8,R.y*3.2,m0.y);}
+ float gw=typ<.5?.42:typ<1.5?.22:typ<2.5?.14:.36;vec3 add=min(ph,vec3(.8))*irr*mix(gw,.95,below)*(1.-sky)*(1.-al)*(1.-.8*dk)*(1.-.6*lit)*(1.+1.4*fr.a);
  vec3 glare=G1*.030+G2*.022+G3*.012;
  vec3 L=(em+add+glare*mix(1.,.6,0.))*ev;
  vec3 c=soft(col,L);
@@ -113,7 +113,7 @@ class Engine{
  run(pr,out,U,tex){const g=this.g;g.useProgram(pr.p);g.bindFramebuffer(g.FRAMEBUFFER,out?out.f:null);g.viewport(0,0,out?out.w:this.cv.width,out?out.h:this.cv.height);let i=0;for(const k in tex){if(!pr.u[k])continue;g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,tex[k]);g.uniform1i(pr.u[k][0],i++)}for(const k in U){const q=pr.u[k];if(!q)continue;const v=U[k];if(typeof v=='number'||typeof v=='boolean')g.uniform1f(q[0],+v);else g['uniform'+v.length+'fv'](q[0],v)}g.drawArrays(g.TRIANGLES,0,3)}
  setPhoto(src){this.W=src.width;this.H=src.height;this.up('photo',src,true)}
  setArt(cv){this.up('art',cv,true,false);this.aw=cv.width;this.ah=cv.height;this.dirty=true}
- blurs(L){const g=this.g,w=640,h=Math.max(16,Math.round(640*this.ah/this.aw)),mm=L.R[0]+2*L.R[2],k=w/mm;const so=Math.max(18,L.so);let pv=0;[so*.42,so*1.15,so*2.9,so*7].forEach((s,i)=>{const S=Math.max(.6,s*k),sg=Math.sqrt(Math.max(.3,S*S-pv*pv)),a=this.fb('ta',w,h),b=this.fb('b'+i,w,h),src=i?this.F['b'+(i-1)].t:this.T.art;pv=S;this.run(this.pr.b,a,{d:[1/w,0],sg,pre:0},{t:src});this.run(this.pr.b,b,{d:[0,1/h],sg,pre:0},{t:a.t})})}
+ blurs(L){const g=this.g,w=640,h=Math.max(16,Math.round(640*this.ah/this.aw)),mm=L.R[0]+2*L.R[2],k=w/mm;const so=Math.max(18,L.so);let pv=0;[so*.45,so*.9,so*1.9,so*4.6].forEach((s,i)=>{const S=Math.max(.6,s*k),sg=Math.sqrt(Math.max(.3,S*S-pv*pv)),a=this.fb('ta',w,h),b=this.fb('b'+i,w,h),src=i?this.F['b'+(i-1)].t:this.T.art;pv=S;this.run(this.pr.b,a,{d:[1/w,0],sg,pre:0},{t:src});this.run(this.pr.b,b,{d:[0,1/h],sg,pre:0},{t:a.t})})}
  render(L,s,o={}){const g=this.g,cv=this.cv,W=o.w||cv.width,H=Math.round(W*this.H/this.W);if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}
   const on=!!L;L=L||{h1:[1,0,0],h2:[0,1,0],h3:[0,0,1],v:[0,0,0],R:[1,1,1,1],P:[0,0,1,1],panC:[1,1,1],sideC:[1,1,1],ledC:[1,1,1]};if(on&&(this.dirty||this.so!=L.so)){this.blurs(L);this.dirty=false;this.so=L.so}
   /* hour: 0 day, .5 dusk, 1 night. luminance of a white wall in cd/m2 */
@@ -236,6 +236,10 @@ function paper(paths,wMM,hMM,info,pap){const mm=72/25.4,[PW,PH]=pap=='letter'?[2
   let o=`q ${(m*mm).toFixed(2)} ${((m+8)*mm).toFixed(2)} ${(uw*mm).toFixed(2)} ${(uh*mm).toFixed(2)} re W n .88 .91 .9 rg 0 .1 0 RG .5 w\n`;for(const p of paths){p.forEach(([a,b],i)=>o+=`${X(a)} ${Y(b)} ${i?'l':'m'} `);o+='h\n'}o+='B*\nQ\n';
   o+='.4 G .3 w [3 3] 0 d ';if(c<nx-1)o+=`${((PW-m-ov)*mm).toFixed(2)} ${((m+8)*mm).toFixed(2)} m ${((PW-m-ov)*mm).toFixed(2)} ${((PH-m)*mm).toFixed(2)} l S `;if(r<ny-1)o+=`${(m*mm).toFixed(2)} ${((m+8+ov)*mm).toFixed(2)} m ${((PW-m)*mm).toFixed(2)} ${((m+8+ov)*mm).toFixed(2)} l S `;o+='[] 0 d 0 G\n';
   const by=(m)*mm,bx=(PW-m-100)*mm;o+=`.8 w ${bx.toFixed(2)} ${by.toFixed(2)} m ${(bx+100*mm).toFixed(2)} ${by.toFixed(2)} l ${bx.toFixed(2)} ${(by-4).toFixed(2)} m ${bx.toFixed(2)} ${(by+4).toFixed(2)} l ${(bx+100*mm).toFixed(2)} ${(by-4).toFixed(2)} m ${(bx+100*mm).toFixed(2)} ${(by+4).toFixed(2)} l S\n`;
+  const nm=(R,C)=>String.fromCharCode(65+R)+(C+1),tx=(t,a,b,z=9)=>`BT 0 g /F ${z} Tf ${(a*mm).toFixed(2)} ${(b*mm).toFixed(2)} Td (${t}) Tj ET\n`,cr=(a,b)=>`.6 w ${((a-5)*mm).toFixed(2)} ${(b*mm).toFixed(2)} m ${((a+5)*mm).toFixed(2)} ${(b*mm).toFixed(2)} l ${(a*mm).toFixed(2)} ${((b-5)*mm).toFixed(2)} m ${(a*mm).toFixed(2)} ${((b+5)*mm).toFixed(2)} l S\n`;
+  const xs=[],ys=[];if(c>0)xs.push(m+ov);if(c<nx-1)xs.push(PW-m-ov);if(r>0)ys.push(PH-m-ov);if(r<ny-1)ys.push(m+8+ov);for(const a of xs)for(const b of ys)o+=cr(a,b);
+  if(c<nx-1)o+=tx(nm(r,c+1)+' >',PW-m-9,PH/2);if(c>0)o+=tx('< '+nm(r,c-1),m+1,PH/2);if(r<ny-1)o+=tx(nm(r+1,c)+' v',PW/2-4,m+10.5);if(r>0)o+=tx('^ '+nm(r-1,c),PW/2-4,PH-m-5);
+  {const q=Math.min(7,28/nx,34/ny),X0=PW-m-nx*q-2,Y0=PH-m-3;o+='.3 w ';for(let R=0;R<ny;R++)for(let C=0;C<nx;C++)o+=`${R==r&&C==c?'0 .35 .3 rg':'1 g'} ${((X0+C*q)*mm).toFixed(2)} ${((Y0-(R+1)*q)*mm).toFixed(2)} ${(q*mm).toFixed(2)} ${(q*mm).toFixed(2)} re B\n`;o+='.5 w 0 g ';for(const p of paths){const K=q/(uw-ov);o+='';p.forEach(([a,b],i)=>o+=`${((X0+(a+gx)*K)*mm).toFixed(2)} ${((Y0-(b+gy)*(q/(uh-ov)))*mm).toFixed(2)} ${i?'l':'m'} `);o+='h '}o+='S\n'}
   o+=`BT 0 g /F 9 Tf ${(m*mm).toFixed(2)} ${(by-2).toFixed(2)} Td (${esc(`${String.fromCharCode(65+r)}${c+1}  of ${ny} x ${nx}   ${info}`)}) Tj ET BT /F 7 Tf ${bx.toFixed(2)} ${(by+6).toFixed(2)} Td (100 mm. Print at 100%. If this bar is not 100 mm, the letter is not true size.) Tj ET\n`;
   pages.push({w:+(PW*mm).toFixed(2),h:+(PH*mm).toFixed(2),ops:o,hit})}
  return{pages:pages.filter(p=>p.hit),nx,ny}}
@@ -247,6 +251,7 @@ Object.assign(GF,{pdf,save,textAt:text,cover,arrow,paper,svg,wrap,UI,HD});
 const T=window.T,$=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),el=(h)=>{const d=document.createElement('template');d.innerHTML=h.trim();return d.content.firstChild};
 const BASE=window.BASE||'';const SHOP=window.SHOP||{};let paid=!!window.FULL;try{if(localStorage['gf.key'])paid=true}catch(e){}
 const FONTS=[['playfair','Playfair'],['spartan','Spartan'],['anton','Anton'],['bebas','Bebas'],['slab','Slab'],['righteous','Righteous'],['fredoka','Fredoka'],['pacifico','Pacifico'],['abril','Abril'],['vietnam','Be Vietnam'],['tcs','黑體'],['tcr','明體'],['dela','デラ'],['yusei','油性マジック'],['bhs','검은고딕'],['jua','주아'],['kanit','คณิต'],['chonburi','ชลบุรี'],['itim','ไอติม']];
+{const g={'zh-Hant':['tcs','tcr','yusei'],ja:['dela','yusei','tcr'],ko:['bhs','jua'],th:['kanit','itim','chonburi'],vi:['vietnam']}[document.documentElement.lang]||[];FONTS.sort((a,b)=>(g.includes(b[0])?1:0)-(g.includes(a[0])?1:0))}
 const own=[];
 const D0={type:1,t1:'',t2:'',f1:'spartan',f2:'spartan',h1:300,k2:.34,c1:'#fff4e0',c2:'#fff4e0',tr1:0,tr2:.12,pos2:'below',ox:0,oy:0,led:'soft',bright:1,panel:false,pc:'#20382f',sc:'#2b2d2d',cover:0,single:true,dark:false,logo:null,lpos:'',lk:1,mono:false};
 const SAMPLES=window.SAMPLES;
@@ -325,7 +330,7 @@ const fmt=mm=>{if(!isFinite(mm))return'';if(S.unit=='in'){const i=mm/25.4;if(i>=
 const ap=v=>(S.measured?'':'≈ ')+v;
 const facts=(q=o(),d=D)=>{const g=d.g;return{board:[pl.w,pl.h],letter:q.h1*g.k,text:[g.gw,g.gh]}};
 function readout(){if(!D)return;const f=facts();$('#ro').innerHTML=`<span>${T.board}</span> <b>${ap(fmt(f.board[0]))} × ${fmt(f.board[1])}</b><i></i><span>${T.letterH}</span> <b>${ap(fmt(f.letter))}</b>`;const a=$('#adv');if(a)a.innerHTML=advice();const h=$('#hv');if(h)h.textContent=ap(fmt(f.letter))}
-const advice=()=>{const q=o(),r=q.panel?GF.lin(q.pc).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0):wallR,p=Math.round(r*100);if(q.type!=2)return'';return`<b>${T.wallGives.replace('{p}',p)}</b> ${r<.16?T.wallDark:r<.42?T.wallMid:T.wallPale}`};
+const advice=()=>{const q=o(),r=q.panel?GF.lin(q.pc).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0):wallR,p=Math.max(5,Math.round(r*20)*5);if(q.type!=2)return'';return`<b>${T.wallGives.replace('{p}',p)}</b> ${r<.16?T.wallDark:r<.42?T.wallMid:T.wallPale}`};
 /* ---------- panel ---------- */
 const sel=(id,v,list)=>`<div class="sg" id="${id}" role="group">${list.map(([k,n])=>`<button data-v="${k}" aria-pressed="${k==v}">${n}</button>`).join('')}</div>`;
 const COL=['#fff4e0','#ffd089','#ff5a48','#ff7ab0','#46dcc4','#7fc4ff','#c01c1c','#1d3b6e','#20382f','#3c3a36','#c8a24a','#111514'];
@@ -355,7 +360,7 @@ send:()=>`<h3>${T.pics}</h3><div class="tw"><button id="pd">${T.day}</button><bu
 <h3>${T.job}</h3><div class="jb">${['shop','client','site','price'].map(k=>`<label class="tf"><span>${T['j_'+k]}</span><input data-j="${k}" value="${esc(S.job[k]||'')}" maxlength="80"></label>`).join('')}<label class="tf"><span>${T.j_note}</span><textarea data-j="note" rows="2" maxlength="300">${esc(S.job.note||'')}</textarea></label><button class="tx2" id="jl">${S.job.logo?T.shopLogoOk:T.shopLogo}</button></div>
 <div class="fl"><button id="pp"><b>${T.proposal}</b><span>${T.proposalP}</span></button><button id="so"><b>${T.signoff}</b><span>${T.signoffP}</span></button><button id="pl"><b>${T.paper}</b><span>${T.paperP}</span></button><button id="sg"><b>${T.outline}</b><span>${T.outlineP}</span></button></div><div class="tw"><button id="sv">${T.save}</button><button id="op">${T.open}</button></div>`};
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
-function panel(){const b=$('#pb');b.innerHTML=PN[S.step]();$$('#st button').forEach(x=>x.setAttribute('aria-selected',x.dataset.s==S.step));bind();stage.dataset.step=S.step;readout();if(S.step=='size')dims();overlay()}
+function panel(){const b=$('#pb');b.innerHTML=PN[S.step]();$$('#st button').forEach(x=>x.setAttribute('aria-selected',x.dataset.s==S.step));bind();stage.dataset.step=S.step;readout();if(S.step=='size')dims();$$('.fs').forEach(f=>{const b=f.querySelector('[aria-pressed=true]');if(b)f.scrollLeft=b.offsetLeft-60});overlay()}
 function dims(){const f=facts();$('#dl2').innerHTML=[[T.board,`${ap(fmt(f.board[0]))} × ${fmt(f.board[1])}`],[T.lettering,`${ap(fmt(f.text[0]))} × ${fmt(f.text[1])}`],[T.letterH,ap(fmt(f.letter))],[T.camera,ap(fmt(pl.dist))]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}
 $('#st').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.s)};
 function go(s){S.step=s;if(s=='street'&&S.hour<.3)glide(.6);if(s=='photo'&&S.hour>.3&&!S.first)glide(0);S.first=false;panel()}
@@ -403,18 +408,18 @@ async function pic(h){busyOn();await tick();const c=await two(o(),h,paid?photo.w
 const PG=()=>{const c=document.createElement('canvas');c.width=3300;c.height=2333;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,3300,2333);return[c,x]};
 const pg=c=>({w:842,h:595,jpg:c.toDataURL('image/jpeg',.9),iw:c.width,ih:c.height});
 const head=(x,t,sub)=>{let X=120;const j=S.job;if(j.logo){const h=110,w=Math.min(520,h*j.logo.width/j.logo.height);x.drawImage(j.logo,120,84,w,w*j.logo.height/j.logo.width);X+=w+44}if(j.shop)GF.textAt(x,j.shop,X,152,{z:56,b:600});GF.textAt(x,t,3180,148,{z:68,b:700,h:1,a:'right'});GF.textAt(x,[j.client,j.site,stamp()].filter(Boolean).join('   '),3180,212,{z:38,c:'#55605d',a:'right'})};
-const foot=x=>{GF.textAt(x,T.disclaimer,120,2240,{z:32,c:'#55605d',w:3060,max:2})};
+const foot=x=>{GF.textAt(x,(S.measured?T.basis1:T.basis2)+(/[\u3040-\u30ff\u4e00-\u9fff]/.test(T.day)?'。':'. ')+T.disclaimer,120,2240,{z:32,c:'#55605d',w:3060,max:2})};
 const spec=q=>{const f=facts(q,GF.draw(q,pl,512));return[[T.make,T.types[q.type]],[T.board,`${ap(fmt(f.board[0]))} × ${fmt(f.board[1])}`],[T.lettering,`${ap(fmt(f.text[0]))} × ${fmt(f.text[1])}`],[T.letterH,ap(fmt(f.letter))],q.type!=3?[T.led,({warm:'2700K',soft:'3000K',white:'4000K',cool:'6500K'})[q.led]]:null].filter(Boolean)};
 const specs=(x,q,Y)=>{let X=120;const L=spec(q),w=3060/Math.max(5,L.length);for(const[a,v]of L){GF.textAt(x,a,X,Y,{z:36,c:'#55605d'});GF.textAt(x,v,X,Y+62,{z:48,b:600,w:w-30,max:2,lh:1.15});X+=w}};
-async function proposal(){busyOn();await tick();try{const pages=[];for(const[i,q]of S.opts.entries()){const[c,x]=PG();head(x,S.opts.length>1?`${T.option} ${'ABC'[i]}`:T.propT);const n=await two(q,.62,2400,{dim:true}),d=await two(q,0,1400,{off:true}),b=await two(q,0,1400,{none:true});GF.cover(x,n,120,270,2100,1181);GF.cover(x,d,2266,270,914,570);GF.cover(x,b,2266,881,914,570);GF.textAt(x,T.dusk,120,1512,{z:38,b:600});GF.textAt(x,`${T.day}${/[\u3040-\u30ff\u4e00-\u9fff]/.test(T.day)?"、":", "}${T.unlit}`,2266,1512,{z:38,b:600});specs(x,q,1650);let y=1880;if(S.job.price){GF.textAt(x,T.j_price,120,y,{z:36,c:'#55605d'});GF.textAt(x,S.job.price,120,y+66,{z:56,b:600,w:900,max:2})}if(S.job.note)GF.textAt(x,S.job.note,S.job.price?1120:120,y+10,{z:40,w:S.job.price?2060:3060,max:4});foot(x);pages.push(pg(c))}
-  if(S.opts.length>1){const[c,x]=PG();head(x,T.compare);const n=S.opts.length,w=(3060-60*(n-1))/n,h=Math.min(w*.5625,780);for(const[i,q]of S.opts.entries()){const X=120+i*(w+60);GF.textAt(x,`${T.option} ${'ABC'[i]}`,X,330,{z:46,b:700,h:1});GF.textAt(x,T.types[q.type],X,384,{z:34,c:'#55605d'});GF.cover(x,await two(q,.62,1500),X,430,w,h);GF.cover(x,await two(q,0,1500,{off:true}),X,460+h,w,h)}foot(x);pages.push(pg(c))}
+async function proposal(){busyOn();await tick();try{const pages=[];for(const[i,q]of S.opts.entries()){const[c,x]=PG();head(x,S.opts.length>1?`${T.option} ${'ABC'[i]}`:T.propT);const n=await two(q,.62,2400,{dim:true}),d=await two(q,0,1400,{off:true}),b=await two(q,0,1400,{none:true});GF.cover(x,n,120,270,2100,1181);GF.cover(x,d,2266,270,914,522);GF.cover(x,b,2266,872,914,522);GF.textAt(x,T.dusk,120,1512,{z:38,b:600});GF.textAt(x,`${T.day}${/[\u3040-\u30ff\u4e00-\u9fff]/.test(T.day)?'、':', '}${T.unlit}`,2266,842,{z:36,b:600});GF.textAt(x,T.today,2266,1444,{z:36,b:600});specs(x,q,1650);let y=1880;if(S.job.price){GF.textAt(x,T.j_price,120,y,{z:36,c:'#55605d'});GF.textAt(x,S.job.price,120,y+66,{z:56,b:600,w:900,max:2})}if(S.job.note)GF.textAt(x,S.job.note,S.job.price?1120:120,y+10,{z:40,w:S.job.price?2060:3060,max:4});foot(x);pages.push(pg(c))}
+  if(S.opts.length>1){const[c,x]=PG();head(x,T.compare);const n=S.opts.length,w=(3060-60*(n-1))/n,h=Math.min(w*.5625,780);for(const[i,q]of S.opts.entries()){const X=120+i*(w+60);GF.textAt(x,`${T.option} ${'ABC'[i]}`,X,330,{z:46,b:700,h:1});GF.textAt(x,T.types[q.type],X,384,{z:34,c:'#55605d'});GF.cover(x,await two(q,.62,1500),X,430,w,h);GF.cover(x,await two(q,0,1500,{off:true}),X,460+h,w,h);let y=530+2*h;for(const[a,v]of spec(q).slice(1)){GF.textAt(x,a,X,y,{z:34,c:'#55605d'});GF.textAt(x,v,X+w,y,{z:38,b:600,a:'right'});y+=62;x.fillStyle='#c9d1ce';x.fillRect(X,y-44,w,2)}}if(S.job.price)GF.textAt(x,`${T.j_price}  ${S.job.price}`,120,2160,{z:46,b:600});foot(x);pages.push(pg(c))}
   GF.save(GF.pdf(pages),fname('proposal','pdf'));window.TT&&TT('glow-first','proposal')}finally{back();busyOff()}}
 const flat=(x,q,X,Y,w,h)=>{const d=GF.draw(q,pl,3000),g=d.g,f=facts(q,d),c='#17201e',m=document.createElement('canvas');m.width=d.cv.width;m.height=d.cv.height;const y=m.getContext('2d');y.drawImage(d.cv,0,0);y.globalCompositeOperation='source-in';y.fillStyle='#1c2624';y.fillRect(0,0,m.width,m.height);
  const lb=(t,[a,b],r)=>{x.save();x.translate(a,b);x.rotate(r||0);x.font=`600 44px ${GF.UI}`;const tw=x.measureText(t).width;x.fillStyle='#fff';x.fillRect(-tw/2-14,-32,tw+28,64);x.fillStyle=c;x.textAlign='center';x.textBaseline='middle';x.fillText(t,0,2);x.restore()};
  const part=(bx,by,bw,bh,Y0,H0,board)=>{const k=Math.min(w/bw,H0/bh),W=bw*k,H=bh*k,x0=X+(w-W)/2,y0=Y0+(H0-H)/2;if(board){x.fillStyle='#f0f3f1';x.fillRect(x0,y0,W,H);x.strokeStyle='#8a9491';x.lineWidth=3;x.strokeRect(x0,y0,W,H)}const s=k/d.s;x.drawImage(m,x0-(d.mg+bx)*k,y0-(d.mg+by)*k,m.width*s,m.height*s);return[x0,y0,W,H,k]};
- const h1=h*.40,[x0,y0,W,H]=part(0,0,pl.w,pl.h,Y+80,h1-80,1);lb(ap(fmt(f.board[0])),GF.arrow(x,[x0,y0],[x0+W,y0],c,3,-64));lb(ap(fmt(f.board[1])),GF.arrow(x,[x0,y0],[x0,y0+H],c,3,70),-Math.PI/2);
- const[u,v,U,V,k]=part(g.X,g.Y,g.gw,g.gh,Y+h1+150,h-h1-150);lb(ap(fmt(f.text[0])),GF.arrow(x,[u,v],[u+U,v],c,3,-64));const L=g.A;if(L){const t=v+(g.bA-L.asc-g.Y)*k,b=v+(g.bA+L.des-g.Y)*k;lb(ap(fmt(f.letter)),GF.arrow(x,[u,t],[u,b],c,3,70),-Math.PI/2)}};
-async function signoff(){busyOn();await tick();try{const q=o(),[c,x]=PG();head(x,T.signoffT);const box=(X,t,s)=>{x.strokeStyle='#17201e';x.lineWidth=5;x.strokeRect(X,1390,60,60);GF.textAt(x,t,X+92,1442,{z:58,b:700,h:1});GF.textAt(x,s,X+92,1508,{z:38,w:1330,c:'#39433f',max:4})};flat(x,q,330,270,1130,1040);GF.cover(x,await two(q,.72,2000),1690,280,1490,1030);box(120,T.boxSize,T.boxSizeP);box(1690,T.boxLight,q.type==2?advice().replace(/<[^>]+>/g,''):T.boxLightP);
+ const h1=h*.40,[x0,y0,W,H]=part(0,0,pl.w,pl.h,Y+80,h1-80,1);lb(ap(fmt(f.board[0])),GF.arrow(x,[x0,y0],[x0+W,y0],c,3,-64));lb(ap(fmt(f.board[1])),GF.arrow(x,[x0,y0],[x0,y0+H],c,3,70),-Math.PI/2);{const K=W/pl.w,a=x0+g.X*K,b=a+g.gw*K;if(g.X*K>120)lb(ap(fmt(g.X)),GF.arrow(x,[x0,y0+H],[a,y0+H],c,3,64));if(x0+W-b>120)lb(ap(fmt(pl.w-g.X-g.gw)),GF.arrow(x,[b,y0+H],[x0+W,y0+H],c,3,64))}
+ const[u,v,U,V,k]=part(g.X,g.Y,g.gw,g.gh,Y+h1+210,h-h1-210);lb(ap(fmt(f.text[0])),GF.arrow(x,[u,v],[u+U,v],c,3,-64));const L=g.A;if(L){const t=v+(g.bA-L.asc-g.Y)*k,b=v+(g.bA+L.des-g.Y)*k;lb(ap(fmt(f.letter)),GF.arrow(x,[u,t],[u,b],c,3,70),-Math.PI/2)}};
+async function signoff(){busyOn();await tick();try{const q=o(),[c,x]=PG();head(x,T.signoffT);const box=(X,t,s)=>{x.strokeStyle='#17201e';x.lineWidth=5;x.strokeRect(X,1390,60,60);GF.textAt(x,t,X+92,1442,{z:58,b:700,h:1});GF.textAt(x,s,X+92,1508,{z:38,w:1330,c:'#39433f',max:4})};flat(x,q,330,270,1130,1040);GF.cover(x,await two(q,.72,2000),1690,280,1490,1030);box(120,T.boxSize,T.boxSizeP);box(1690,T.boxLight,(q.type==2?advice().replace(/<[^>]+>/g,'')+' ':'')+T.boxLightP);
   specs(x,q,1780);for(const[X,t,w]of[[120,T.nameL,900],[1120,T.signL,1160],[2380,T.dateL,800]]){x.fillStyle='#17201e';x.fillRect(X,2110,w,4);GF.textAt(x,t,X,2162,{z:36,c:'#55605d'})}foot(x);GF.save(GF.pdf([pg(c)]),fname('sign-off','pdf'));window.TT&&TT('glow-first','signoff')}finally{back();busyOff()}}
 /* one letter at true size */
 function glyph(ch,q){const h=q.h1*D.g.k,sc=Math.min(3,2600/h),L2=GF.line(ch,q.f1,h),c=document.createElement('canvas'),m=20;c.width=Math.ceil((L2.w+L2.l+2*m+h*.4)*sc);c.height=Math.ceil((L2.up+L2.dn+2*m)*sc);const x=c.getContext('2d',{willReadFrequently:true});x.setTransform(sc,0,0,sc,0,0);x.fillStyle='#000';GF.put(x,L2,m+Math.max(0,L2.l),m+L2.up);const P0=GF.trace(c,1/sc,.4);let a=1e9,b=1e9,A=0,B=0;for(const p of P0)for(const[u,v]of p){a=Math.min(a,u);A=Math.max(A,u);b=Math.min(b,v);B=Math.max(B,v)}return{paths:P0.map(p=>p.map(([u,v])=>[u-a,v-b])),w:A-a,h:B-b}}
