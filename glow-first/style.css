@@ -79,3 +79,4 @@ footer{max-width:1360px;margin:90px auto 0;padding:24px 28px 50px;border-top:1px
 @media(max-width:480px){.by span{display:none}.jb{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(min-width:1001px) and (max-width:1240px){main.w{grid-template-columns:minmax(0,1fr) 350px;gap:16px}.pl{padding:10px 34px;gap:14px}.pr button{max-width:118px;font-size:13px;padding:5px 7px}#hs{font-size:14px}}
+@media(max-width:380px){header{gap:8px;padding:10px 12px}.by{padding:9px 10px}header select{max-width:84px}}
