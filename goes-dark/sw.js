@@ -1,4 +1,4 @@
-const N='goes-dark-9',A=['guest.html','app.css?v=9','guest.js?v=9'];
+const N='goes-dark-10',A=['guest.html','app.css?v=10','guest.js?v=10'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(N).then(c=>c.addAll(A)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin||!/guest|app\.css|\/f\//.test(u.pathname))return;
