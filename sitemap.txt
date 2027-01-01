@@ -222,3 +222,6 @@ https://jackielin0407.github.io/booth-draw-kit/which-week/ko.html
 https://jackielin0407.github.io/booth-draw-kit/which-week/es.html
 https://jackielin0407.github.io/booth-draw-kit/which-week/th.html
 https://jackielin0407.github.io/booth-draw-kit/which-week/vi.html
+https://jackielin0407.github.io/booth-draw-kit/which-week/school-holidays-2027.html
+https://jackielin0407.github.io/booth-draw-kit/which-week/vacaciones-escolares-2027.html
+https://jackielin0407.github.io/booth-draw-kit/which-week/school-holidays-2027-zh.html
