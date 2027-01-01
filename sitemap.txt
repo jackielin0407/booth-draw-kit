@@ -208,3 +208,10 @@ https://jackielin0407.github.io/booth-draw-kit/neon-by-the-line/ko.html
 https://jackielin0407.github.io/booth-draw-kit/neon-by-the-line/es.html
 https://jackielin0407.github.io/booth-draw-kit/neon-by-the-line/th.html
 https://jackielin0407.github.io/booth-draw-kit/neon-by-the-line/vi.html
+https://jackielin0407.github.io/booth-draw-kit/mums-phone-book/
+https://jackielin0407.github.io/booth-draw-kit/mums-phone-book/zh.html
+https://jackielin0407.github.io/booth-draw-kit/mums-phone-book/ja.html
+https://jackielin0407.github.io/booth-draw-kit/mums-phone-book/ko.html
+https://jackielin0407.github.io/booth-draw-kit/mums-phone-book/es.html
+https://jackielin0407.github.io/booth-draw-kit/mums-phone-book/th.html
+https://jackielin0407.github.io/booth-draw-kit/mums-phone-book/vi.html
