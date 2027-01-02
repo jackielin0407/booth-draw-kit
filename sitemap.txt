@@ -225,3 +225,10 @@ https://jackielin0407.github.io/booth-draw-kit/which-week/vi.html
 https://jackielin0407.github.io/booth-draw-kit/which-week/school-holidays-2027.html
 https://jackielin0407.github.io/booth-draw-kit/which-week/vacaciones-escolares-2027.html
 https://jackielin0407.github.io/booth-draw-kit/which-week/school-holidays-2027-zh.html
+https://jackielin0407.github.io/booth-draw-kit/footscroll/
+https://jackielin0407.github.io/booth-draw-kit/footscroll/zh.html
+https://jackielin0407.github.io/booth-draw-kit/footscroll/es.html
+https://jackielin0407.github.io/booth-draw-kit/footscroll/ja.html
+https://jackielin0407.github.io/booth-draw-kit/footscroll/ko.html
+https://jackielin0407.github.io/booth-draw-kit/footscroll/th.html
+https://jackielin0407.github.io/booth-draw-kit/footscroll/vi.html
